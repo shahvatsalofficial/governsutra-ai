@@ -1,7 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Vatsal Shah
 import { now, canonical } from './util.mjs';
 
 const same = (a, b) => canonical(a) === canonical(b);
-const keyOf = (area, item) => (item && typeof item === 'object' ? (item.name || item.id || item.provider || JSON.stringify(item)) : String(item));
+const keyOf = (area, item) => {
+  if (!item || typeof item !== 'object') return String(item);
+  if (area === 'models') return `${item.provider || ''}::${item.name || ''}::${item.deployment || ''}`;
+  if (area === 'tools') return `${item.name || item.id || ''}::${item.command || ''}::${item.transport || ''}`;
+  return item.id || item.name || item.provider || JSON.stringify(item);
+};
+const mcpMeta = (t) => t && typeof t === 'object' ? { command: t.command || null, args: t.args || null, urlHost: (() => { try { return t.url ? new URL(t.url).host : null; } catch { return 'invalid-url'; } })(), envNames: t.env && typeof t.env === 'object' ? Object.keys(t.env).sort() : (t.environmentVariableNames || []) } : t;
 
 // Compare two arrays of components by name; report added, removed and changed entries.
 function diffList(area, a = [], b = [], trigger) {
@@ -17,14 +25,18 @@ function diffList(area, a = [], b = [], trigger) {
 
 // Changes that must reopen review: model, tool, data, prompt, permission, deployment, intended use, owner.
 export function diffSystems(before, after) {
+  const toolsBefore = (before.tools || []).map((t) => ({ ...t, mcp: mcpMeta(t) }));
+  const toolsAfter = (after.tools || []).map((t) => ({ ...t, mcp: mcpMeta(t) }));
   const changes = [
     ...diffList('models', before.models, after.models, 'model-change-review'),
-    ...diffList('tools', before.tools, after.tools, 'tool-permission-review'),
+    ...diffList('tools', toolsBefore, toolsAfter, 'tool-permission-review'),
     ...diffList('dataSources', before.dataSources, after.dataSources, 'data-change-review'),
     ...diffList('prompts', before.prompts, after.prompts, 'prompt-change-review'),
-    ...diffList('humanCheckpoints', before.humanCheckpoints, after.humanCheckpoints, 'human-oversight-review')
+    ...diffList('humanCheckpoints', before.humanCheckpoints, after.humanCheckpoints, 'human-oversight-review'),
+    ...diffList('controls', before.controls, after.controls, 'control-review'),
+    ...diffList('exceptions', before.exceptions, after.exceptions, 'exception-review')
   ];
-  for (const [field, trigger] of [['intendedUse', 'intended-use-review'], ['prohibitedUses', 'intended-use-review'], ['deploymentContext', 'deployment-context-review'], ['owner', 'ownership-review'], ['riskOwner', 'ownership-review'], ['risk', 'risk-reassessment'], ['lifecycle', 'lifecycle-review']]) {
+  for (const [field, trigger] of [['name', 'identity-review'], ['intendedUse', 'intended-use-review'], ['prohibitedUses', 'intended-use-review'], ['deploymentContext', 'deployment-context-review'], ['owner', 'ownership-review'], ['riskOwner', 'ownership-review'], ['risk', 'risk-reassessment'], ['lifecycle', 'lifecycle-review'], ['nextReviewAt', 'review-calendar'], ['affectedPeople', 'affected-people-review'], ['description', 'identity-review']]) {
     if (!same(before[field], after[field])) changes.push({ area: field, kind: 'changed', key: field, before: before[field] ?? null, after: after[field] ?? null, reReviewTrigger: trigger });
   }
   const triggers = [...new Set(changes.map((c) => c.reReviewTrigger))];
@@ -54,9 +66,11 @@ export function diffScans(before, after) {
   };
 }
 
+const looksLikeSystem = (x) => x && typeof x === 'object' && typeof x.id === 'string' && typeof x.name === 'string' && typeof x.intendedUse === 'string';
+
 export function diffAny(a, b) {
   const isScan = (x) => Array.isArray(x?.candidates);
   if (isScan(a) && isScan(b)) return diffScans(a, b);
-  if (!isScan(a) && !isScan(b) && a && b && typeof a === 'object' && typeof b === 'object') return diffSystems(a, b);
-  throw new Error('diff needs two system records or two scan results of the same kind');
+  if (!isScan(a) && !isScan(b) && looksLikeSystem(a) && looksLikeSystem(b)) return diffSystems(a, b);
+  throw new Error('diff needs two system records (id, name, intendedUse) or two scan results of the same kind');
 }

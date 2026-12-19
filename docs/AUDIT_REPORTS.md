@@ -5,8 +5,8 @@ GovernSutra writes every report in **three formats from one source**: JSON (mach
 ## Commands
 ```bash
 governsutra assess --id ID --format md          # print one format
-governsutra report --id ID --out DIR             # assessment.json, assessment.md, assessment.html
-governsutra audit  --out DIR [--force]           # audit-report.json, audit-report.md, audit-report.html
+governsutra report --id ID --out DIR             # {id}-assessment.json, .md, .html
+governsutra self-test --out DIR [--force]        # audit-report.json, audit-report.md, audit-report.html (alias: audit)
 governsutra verify --report DIR/audit-report.json
 governsutra diff --a before.json --b after.json --format html
 ```

@@ -5,10 +5,10 @@
 |---|---|---|
 | M0 | Registry, CLI, risk indicator, scanner, evidence, audit chain, reports, API, agents, skills, adapters | Done (0.1.0) |
 | M1 | Lockfiles, manifests with digests, pointers, diffs | Done (0.2.0); YAML and signed manifests planned |
-| M2 | Organization policy packs, control and evidence lifecycle queues, exception expiry reminders | Planned |
-| M3 | Accessible dashboard, dependency graph, review tasks | Planned |
+| M2 | Organization policy packs, control and evidence lifecycle queues, exception expiry reminders | Partial: control, exception and review commands ship; queues and reminders planned |
+| M3 | Accessible dashboard, dependency graph, review tasks | Partial: local offline dashboard ships; graph and review tasks planned |
 | M4 | Database, SSO, RBAC, tenant isolation, encryption, signed audit | Planned |
-| M5 | Read-only MCP server, CI adapters, model registry and data catalog connectors | Planned |
+| M5 | Read-only MCP server, CI adapters, model registry and data catalog connectors | Partial: read-only MCP server ships; connectors planned |
 
 A roadmap item is not a feature. See [ROADMAP](https://github.com/shahvatsalofficial/governsutra-ai/blob/main/ROADMAP.md).
 
@@ -21,7 +21,7 @@ A roadmap item is not a feature. See [ROADMAP](https://github.com/shahvatsaloffi
 
 **Why `unknown` instead of pass?** Missing or stale evidence proves nothing. Showing it as unknown keeps gaps visible.
 
-**Does it send my data anywhere?** No. There are no network calls. The optional API is loopback only.
+**Does it send my data anywhere?** Core commands stay offline. Optional `intel update --url` is the only fetch and is opt-in. The API and dashboard are loopback only.
 
 **Does it read my `.env` files or secrets?** No. It notes that `.env` exists and refuses key-like files as evidence.
 
@@ -33,6 +33,6 @@ A roadmap item is not a feature. See [ROADMAP](https://github.com/shahvatsaloffi
 
 **How do I prove the report was not edited?** `governsutra verify --report FILE` recomputes the SHA-256 seal. This detects edits, not authorship. Signing is planned.
 
-**Can I use it in CI?** Yes: `npx governsutra-ai audit --out out` returns exit code 2 on failure; `evidence verify` returns 2 on drift.
+**Can I use it in CI?** Yes: `npx governsutra-ai self-test --out out` returns exit code 2 on failure; `evidence verify` returns 2 on drift.
 
 **Which Node versions?** 22 and newer; CI covers 22 and 24.

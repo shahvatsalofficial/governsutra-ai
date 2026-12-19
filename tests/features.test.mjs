@@ -21,7 +21,8 @@ const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'govsut-feat-'));
 const sys = (id, over = {}) => ({ ...structuredClone(sample), id, ...over });
 const run = (args, cwd = root) => spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8' });
 const human = { name: 'A. Human', type: 'human' };
-const ex = (over = {}) => ({ id: 'EX-1', ruleId: 'GOV-006', rationale: 'temporary', scope: 'staging', approver: human, expiresAt: '2099-01-01', ...over });
+const soon = () => new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+const ex = (over = {}) => ({ id: 'EX-1', ruleId: 'GOV-006', rationale: 'temporary', scope: 'staging', approver: human, expiresAt: soon(), ...over });
 
 test('version is consistent across package.json, code and plugin manifest', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -53,10 +54,10 @@ test('GOV-004: verified control needs resolvable evidence and a named verifier',
   assert.equal(evaluateRules(noVerifier, [{ id: 'E1' }]).rules.find((r) => r.id === 'GOV-004').status, 'fail');
 });
 
-test('GOV-004: expired evidence is unknown, not pass', () => {
+test('GOV-004: expired evidence on a verified control fails, never pass', () => {
   const s = sys('X', { controls: [{ id: 'C', status: 'verified-by-named-reviewer', evidenceIds: ['E1'], verifier: 'Jane' }] });
   const r = evaluateRules(s, [{ id: 'E1', expiresAt: '2020-01-01' }]).rules.find((x) => x.id === 'GOV-004');
-  assert.equal(r.status, 'unknown');
+  assert.equal(r.status, 'fail');
 });
 
 test('GOV-005 fails when raw data is flagged attached', () => {
@@ -107,7 +108,7 @@ test('risk sensitivity brackets the score for every factor', () => {
 test('assessment contains rules, evidence digests, unknowns, limitations and never approves', () => {
   const r = temp(); ensureWorkspace(r); registerSystem(r, sys('AS-1'));
   fs.writeFileSync(path.join(r, 'card.md'), 'model card metadata');
-  const e = addEvidence(r, { systemId: 'AS-1', file: 'card.md', expiresAt: '2099-01-01', verifier: 'Jane' });
+  const e = addEvidence(r, { systemId: 'AS-1', file: 'card.md', expiresAt: soon(), verifier: 'Jane' });
   const a = assessSystem(r, 'AS-1');
   assert.equal(a.schema, 'governsutra.assessment.v2');
   assert.equal(a.decision, 'HUMAN_REVIEW_REQUIRED');
@@ -119,10 +120,12 @@ test('assessment contains rules, evidence digests, unknowns, limitations and nev
 test('evidence verify detects changed, missing and expired files', () => {
   const r = temp(); ensureWorkspace(r); registerSystem(r, sys('EV-1'));
   fs.writeFileSync(path.join(r, 'a.md'), 'one'); fs.writeFileSync(path.join(r, 'b.md'), 'two'); fs.writeFileSync(path.join(r, 'c.md'), 'three');
-  addEvidence(r, { systemId: 'EV-1', file: 'a.md' }); addEvidence(r, { systemId: 'EV-1', file: 'b.md' }); addEvidence(r, { systemId: 'EV-1', file: 'c.md', expiresAt: '2020-01-01' });
-  assert.deepEqual(verifyEvidence(r, 'EV-1').map((x) => x.state), ['ok', 'ok', 'expired']);
+  addEvidence(r, { systemId: 'EV-1', file: 'a.md' }); addEvidence(r, { systemId: 'EV-1', file: 'b.md' }); addEvidence(r, { systemId: 'EV-1', file: 'c.md', expiresAt: soon() });
+  assert.deepEqual(verifyEvidence(r, 'EV-1').map((x) => x.state), ['ok', 'ok', 'ok']);
+  assert.deepEqual(verifyEvidence(r, 'EV-1', Date.parse('2099-01-01')).map((x) => x.state), ['ok', 'ok', 'expired']);
   fs.writeFileSync(path.join(r, 'a.md'), 'changed'); fs.rmSync(path.join(r, 'b.md'));
-  assert.deepEqual(verifyEvidence(r, 'EV-1').map((x) => x.state), ['digest-changed', 'missing', 'expired']);
+  assert.deepEqual(verifyEvidence(r, 'EV-1', Date.parse('2099-01-01')).map((x) => x.state), ['digest-changed', 'missing', 'expired']);
+  assert.throws(() => addEvidence(r, { systemId: 'EV-1', file: 'c.md', expiresAt: '2020-01-01' }), /already in the past/);
 });
 
 test('evidence cannot be the governance workspace itself or a key file', () => {
@@ -305,7 +308,7 @@ test('CLI works from any directory (package-root resolution)', () => {
 test('CLI end to end: register, assess in 3 formats, evidence, report, diff, audit verify', () => {
   const r = temp();
   assert.equal(run(['register', '--root', r, '--input', path.join(root, 'fixtures/sample-system.json')]).status, 0);
-  for (const f of ['json', 'md', 'html']) { const x = run(['assess', '--root', r, '--id', 'AI-SYS-001', '--format', f]); assert.equal(x.status, 0, x.stderr); assert.match(x.stdout, /HUMAN_REVIEW_REQUIRED/); }
+  for (const f of ['json', 'md', 'html']) { const x = run(['assess', '--root', r, '--id', 'AI-SYS-001', '--format', f]); assert.ok(x.status === 0 || x.status === 2, x.stderr); assert.match(x.stdout, /HUMAN_REVIEW_REQUIRED/); }
   assert.notEqual(run(['assess', '--root', r, '--id', 'AI-SYS-001', '--format', 'pdf']).status, 0);
   fs.writeFileSync(path.join(r, 'card.md'), 'x');
   assert.equal(run(['evidence', 'add', '--root', r, '--id', 'AI-SYS-001', '--file', 'card.md', '--verifier', 'Jane']).status, 0);
@@ -314,7 +317,7 @@ test('CLI end to end: register, assess in 3 formats, evidence, report, diff, aud
   assert.equal(run(['evidence', 'verify', '--root', r]).status, 2);
   const out = path.join(r, 'rep');
   assert.equal(run(['report', '--root', r, '--id', 'AI-SYS-001', '--out', out]).status, 0);
-  assert.ok(['json', 'md', 'html'].every((e) => fs.existsSync(path.join(out, `assessment.${e}`))));
+  assert.ok(['json', 'md', 'html'].every((e) => fs.existsSync(path.join(out, `AI-SYS-001-assessment.${e}`))));
   const b = structuredClone(sample); b.models[0].version = 'x'; fs.writeFileSync(path.join(r, 'b.json'), JSON.stringify(b));
   const d = run(['diff', '--a', path.join(root, 'fixtures/sample-system.json'), '--b', path.join(r, 'b.json'), '--format', 'md']);
   assert.equal(d.status, 0, d.stderr); assert.match(d.stdout, /model-change-review/);

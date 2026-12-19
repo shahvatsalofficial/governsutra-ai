@@ -1,0 +1,22 @@
+{
+  "schema": "governsutra.intel.v1",
+  "generatedAt": "2026-12-01T00:00:00.000Z",
+  "sources": [
+    { "name": "OSV", "license": "CC-BY-4.0", "url": "https://osv.dev" },
+    { "name": "CISA KEV", "license": "US Government public domain", "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" },
+    { "name": "endoflife.date", "license": "MIT", "url": "https://endoflife.date" }
+  ],
+  "advisories": [
+    { "id": "GS-TEST-0001", "package": "openai", "version": "0.0.1-vulnerable", "severity": "high", "kev": false, "malicious": false, "source": "fixture" },
+    { "id": "GS-TEST-KEV", "package": "evil-pkg", "version": "1.0.0", "severity": "critical", "kev": true, "malicious": true, "source": "fixture" }
+  ],
+  "eol": [
+    { "product": "nodejs", "cycle": "16", "eol": "2023-09-11" },
+    { "product": "nodejs", "cycle": "18", "eol": "2025-04-30" },
+    { "product": "python", "cycle": "3.8", "eol": "2024-10-07" }
+  ],
+  "modelRetirements": [
+    { "provider": "Example Model Provider", "name": "Support-LLM", "version": "2024-01-01", "retiresAt": "2026-06-01" }
+  ],
+  "sha256": ""
+}

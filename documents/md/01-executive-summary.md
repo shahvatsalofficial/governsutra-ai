@@ -38,5 +38,5 @@ AI product owners, ML platform teams, security and privacy teams, risk owners, e
 | Data leaves the machine? | No. No network calls. |
 | Needs an API key or account? | No |
 | Runtime dependencies | 0 |
-| Production multi-user server? | No. Dashboard, database and SSO are planned, not built |
+| Production multi-user server? | No. A local offline dashboard and read-only MCP server ship in 0.3.0. Database, SSO and RBAC are planned, not built |
 | Replaces legal or audit review? | No |

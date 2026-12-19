@@ -12,6 +12,8 @@ img,svg{max-width:100%}code,pre,kbd{font-family:ui-monospace,SFMono-Regular,Menl
 .nav{position:sticky;top:0;z-index:60;height:60px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
 .nav-in{max-width:1280px;margin:0 auto;height:100%;display:flex;align-items:center;gap:14px;padding:0 20px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--text);text-decoration:none;letter-spacing:-.015em;font-size:1.05rem}
+.brand-mark{width:28px;height:28px;display:block}
+.hero-logo .logo-dark{display:none}[data-theme=dark] .hero-logo .logo-light{display:none}[data-theme=dark] .hero-logo .logo-dark{display:inline}
 .brand small{font-weight:600;color:var(--muted);font-size:.72rem;border:1px solid var(--border);padding:1px 8px;border-radius:999px}
 .nav-links{display:flex;gap:2px;margin-left:14px}.nav-links a{padding:8px 12px;border-radius:9px;color:var(--muted);font-weight:600;font-size:.94rem;text-decoration:none}.nav-links a:hover,.nav-links a[aria-current=page]{background:var(--soft);color:var(--text)}
 .sp{flex:1}

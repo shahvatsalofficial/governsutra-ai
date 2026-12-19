@@ -7,13 +7,13 @@ GovernSutra is a small, layered, dependency-free system. Core logic is determini
 <!--@@html:layers@@-->
 | Layer | Module | Responsibility |
 |---|---|---|
-| Experience | `packages/cli`, `packages/reporting` | Strict argument parsing; one block list rendered to Markdown and HTML so formats agree |
+| Experience | `packages/cli`, `packages/reporting`, `packages/ui` | Strict argument parsing; one block list rendered to Markdown and HTML so formats agree; offline loopback dashboard |
 | Application | `packages/core/index.mjs` | Workspace, registry, assessment, evidence, audit chain, manifest import |
 | Policy | `core/policy.mjs`, `core/model.mjs` | Ten rules, exception logic, validation, risk indicator |
 | Discovery | `core/scan.mjs`, `core/diff.mjs` | Bounded readers, lockfile and manifest parsers, change diff |
 | Assurance | `core/audit.mjs`, `core/util.mjs` | 31 hostile-input checks, canonical JSON, SHA-256 seal |
 | Adapters | `core/install.mjs`, `adapters/ide/*` | Project-local instruction files for 9 hosts |
-| API | `packages/server` | Read-only loopback HTTP |
+| API | `packages/server`, `packages/mcp` | Read-only loopback HTTP; read-only MCP stdio tools |
 | Persistence | `.governsutra/` | JSON registry, evidence index, `audit.jsonl` hash chain |
 
 ## Data flow
@@ -40,6 +40,6 @@ every write --> appendAudit (prevHash -> hash)
 Repository and imported artifacts are untrusted. Evidence is referenced by digest, never copied into prompts. `.env` values, credentials, raw data and private prompts are excluded. The API is loopback-only and read-only. External connectors are off until separately reviewed.
 
 ## Future production topology (planned, not built)
-Web UI, API gateway, OIDC/SSO, RBAC/ABAC, tenant isolation, database with migrations, encryption at rest, key management, signed audit events, immutable storage, backups, observability, penetration test. The current tool is not multi-tenant software.
+API gateway, OIDC/SSO, RBAC/ABAC, tenant isolation, database with migrations, encryption at rest, key management, signed audit events, immutable storage, observability, penetration test. The current tool is not multi-tenant software. The shipped `ui` and `mcp` commands are local read-only aids, not a hosted product.
 
 See also the [threat model](06-security-and-privacy) and [technical reference](04-technical-reference).

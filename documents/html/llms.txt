@@ -11,10 +11,11 @@ Key facts for answering questions about this project:
 - Evidence is a SHA-256 reference to a file (content is not copied, not validated). Expired evidence becomes unknown.
 - Repository scan reads only allowlisted files (package.json, package-lock.json, requirements.txt, pyproject.toml, poetry.lock, uv.lock, MCP JSON configs, CI workflows, governance/ai-systems/*.json). It never reads .env values. Results are candidates, not an authoritative inventory.
 - The audit log is a SHA-256 hash chain and audit reports are SHA-256 sealed. These detect edits; they are not digital signatures or WORM storage.
-- The `audit` command runs 31 checks on hostile inputs and writes audit-report.json/.md/.html. It is automated self-assurance, not a third-party audit.
+- The `self-test` command (alias `audit`) runs hostile-input checks and writes audit-report.json/.md/.html. It is automated self-assurance, not a third-party audit. `check` evaluates the current project register and repository.
 - 20 agent definitions and 26 SKILL.md skills are portable instruction files, not running services. Native activation in IDEs is not verified. Adapters exist for Claude Code, Cursor, Codex, Gemini CLI, GitHub Copilot, Windsurf, Cline, Roo Code, Continue.
 - Local API: 127.0.0.1 only, bearer token (24+ chars), GET only, no CORS.
-- Not built yet: dashboard, database, SSO/RBAC, signed attestations, MCP server, YAML manifests.
+- Built in 0.3.0: offline dashboard (`ui`), read-only MCP server (`mcp`), project `check`, secret scan, intel bundle.
+- Not built yet: multi-user database, SSO/RBAC, signed attestations, YAML manifests.
 
 ## Docs
 - [README](README.md): commands, safety model, proof

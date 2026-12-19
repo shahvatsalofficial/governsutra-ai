@@ -1,6 +1,6 @@
 {
   "name": "governsutra-ai",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "private": false,
   "type": "module",
   "description": "GovernSutra AI: local-first AI system governance registry, evidence and risk intelligence CLI. Tracks AI systems, models, tools, MCP servers and data sources; evaluates 10 transparent rules; hash-chained audit log; JSON/Markdown/HTML audit reports; 20 agent roles and 26 portable skills. Zero dependencies, no API keys.",
@@ -18,7 +18,8 @@
     "demo": "node scripts/demo.mjs",
     "scan": "node packages/cli/index.mjs scan",
     "start": "node packages/cli/index.mjs serve",
-    "audit": "node packages/cli/index.mjs audit --out examples/audit --force",
+    "audit": "node packages/cli/index.mjs self-test --out examples/audit --force",
+    "coverage": "node scripts/run-tests.mjs --experimental-test-coverage --test-coverage-lines=90 --test-coverage-branches=80 --test-coverage-functions=80",
     "proof": "node scripts/proof.mjs",
     "docs:build": "node documents/build.mjs",
     "docs:check": "node scripts/check-links.mjs",
@@ -64,6 +65,7 @@
   ],
   "files": [
     "packages",
+    "assets",
     "skills",
     "agents",
     ".claude/agents",

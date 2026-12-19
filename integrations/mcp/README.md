@@ -1,3 +1,9 @@
-# MCP Adapter — Planned
+# MCP Adapter
 
-The starter does not ship an MCP server. A future implementation should expose read-only inventory, assessment and audit-verification tools first. Require explicit user consent, per-tool scopes, authentication appropriate to transport, input validation, output minimization, tool provenance and negative tests. Do not expose write/approval tools in the first MCP release.
+GovernSutra AI 0.3.0 ships a read-only MCP stdio server: `governsutra mcp`.
+
+Tools: `list`, `assess`, `check`, `affected`. Write and approve tools are rejected. `list` returns id, name, owner and lifecycle only.
+
+The server speaks newline-delimited JSON and MCP `Content-Length` frames. It does not expose register, update, delete or approve.
+
+This is a local aid. It is not a hosted multi-tenant service.

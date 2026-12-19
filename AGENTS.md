@@ -13,6 +13,18 @@ Maintain an evidence-linked AI governance registry for software systems, agents,
 - Preserve provenance: artifact, source, scope, timestamp, digest and verifier.
 - Keep human checkpoints meaningful, with authority to pause, override and appeal.
 
+## Release 0.3.0 commands
+Use `governsutra self-test` for the tool's own assurance report. Use `governsutra check` for the current project. Unknown flags fail. `assess` exits 2 when any rule fails. Read-only commands never create a workspace. Core commands stay offline. Optional `intel update --url` is the only network fetch.
+
+## Release process
+1. Work on a branch. Do not commit `steering/` or `graphify-out/`.
+2. `npm test`, `npm run coverage`, `npm run proof`, `npm run audit`, `npm run docs:build`, `npm run docs:check`.
+3. Open one pull request. Wait for green CI on Ubuntu and Windows.
+4. Merge. Tag `vX.Y.Z` matching `package.json`. `release.yml` publishes to npm only after CI is green.
+5. Do not claim legal compliance, certification, or OpenSSF Gold without current evidence.
+
+Cursor, Claude Code and Antigravity follow this file plus `CLAUDE.md` / `GEMINI.md`.
+
 ## Standard workflow
 1. Establish system boundary and repository scope.
 2. Inventory declared models, tools, data sources and deployment surfaces.

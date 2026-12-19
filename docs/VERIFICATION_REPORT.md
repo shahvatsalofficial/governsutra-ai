@@ -17,6 +17,7 @@ Regenerate: `npm run proof`. Verify the seal: `governsutra verify --report docs/
 ## Review history
 - 0.1.0 (2026-11-17): Linux/Node 22 only; 37 tests. Windows and macOS not run.
 - 0.2.0 (2026-11-19): deep review on Windows/Node 24 found four failing tests and several defects (see CHANGELOG and the test report), all fixed; test count now recorded in `environment.json`. Hosted CI (Ubuntu, Windows, macOS; Node 22 and 24) results live in the repository Actions tab.
+- 0.3.0 (2026-12-20): required CI is Ubuntu and Windows, Node 22 and 24. macOS is not a required check.
 
 ## Limitations
 Proof shows behavior on the recorded host and inputs only. It does not prove legal compliance, safety, native IDE execution, or behavior of any governed AI system. No third-party audit has been performed.

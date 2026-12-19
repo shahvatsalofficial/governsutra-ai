@@ -6,7 +6,7 @@ A walk-through from zero to a reviewed AI system. All commands run offline. Pref
 ```bash
 npx governsutra-ai doctor
 ```
-Expect `nodeSupported: true` and `runtimeDependencies: 0`.
+Expect `offlineCore: true` and `runtimeDependencies: 0`. After `init`, `ok` should be true.
 
 ## 2. Create a workspace
 ```bash
@@ -64,7 +64,8 @@ The rule shows `exception-approved` until expiry, then fails again.
 ## 10. Produce reports
 ```bash
 governsutra report --id MY-SYSTEM-1 --out ./reports/my-system-1
-governsutra audit --out ./audit --force
+governsutra check
+governsutra self-test --out ./audit --force
 governsutra verify --report ./audit/audit-report.json
 ```
 You get JSON, Markdown and HTML for each.

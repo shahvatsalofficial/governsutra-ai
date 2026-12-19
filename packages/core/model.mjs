@@ -1,5 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Vatsal Shah
 import { safeId } from './util.mjs';
 import { CONTROL_STATUSES } from './policy.mjs';
+import { containsSecret } from './secrets.mjs';
 
 export const LIFECYCLES = ['draft', 'in-review', 'active', 'suspended', 'retired'];
 const isArr = Array.isArray;
@@ -14,10 +17,28 @@ export function validateSystem(s) {
   for (const k of ['controls', 'exceptions', 'affectedPeople']) if (s[k] !== undefined && !isArr(s[k])) errors.push(`${k} must be an array`);
   if (s.lifecycle && !LIFECYCLES.includes(s.lifecycle)) errors.push('lifecycle must be draft, in-review, active, suspended or retired');
   if (s.nextReviewAt !== undefined && !Number.isFinite(Date.parse(s.nextReviewAt))) errors.push('nextReviewAt must be an ISO date');
+  const checkItems = (key, pred) => {
+    if (!isArr(s[key])) return;
+    s[key].forEach((item, i) => {
+      if (item == null || typeof item !== 'object' || Array.isArray(item)) errors.push(`${key}[${i}] must be an object`);
+      else pred?.(item, i);
+    });
+  };
+  checkItems('models', (m, i) => { if (m.name !== undefined && typeof m.name !== 'string') errors.push(`models[${i}].name must be a string`); });
+  checkItems('tools', (t, i) => {
+    if (t.permissions !== undefined && !isArr(t.permissions)) errors.push(`tools[${i}].permissions must be an array`);
+    if (isArr(t.permissions) && t.permissions.some((p) => typeof p !== 'string' || !p.trim())) errors.push(`tools[${i}].permissions must be non-empty strings`);
+  });
+  checkItems('dataSources', (d, i) => {
+    if (d.rawDataAttached !== undefined && typeof d.rawDataAttached !== 'boolean') errors.push(`dataSources[${i}].rawDataAttached must be a boolean`);
+  });
+  checkItems('humanCheckpoints');
+  if (isArr(s.prohibitedUses) && s.prohibitedUses.some((u) => typeof u !== 'string' || !u.trim())) errors.push('prohibitedUses entries must be non-empty strings');
   for (const c of isArr(s.controls) ? s.controls : []) {
     if (!isObj(c)) { errors.push('each control must be an object'); continue; }
     if (c.status !== undefined && !CONTROL_STATUSES.includes(c.status)) errors.push(`control ${c.id || c.name || '?'} has invalid status ${JSON.stringify(c.status)}`);
   }
+  if (containsSecret(s)) errors.push('record contains a secret-like value; secrets are not stored');
   if (s.risk !== undefined) {
     const r = s.risk;
     if (!isObj(r)) errors.push('risk must be an object');
@@ -62,11 +83,14 @@ export function computeRisk(s) {
   const sensitivity = fs.map((f) => ({
     key: f.key, label: f.label, unknown: f.unknown, scoreIfMin: total(fs.map((g) => (g.key === f.key ? { ...g, value: 1 } : g))), scoreIfMax: total(fs.map((g) => (g.key === f.key ? { ...g, value: 5 } : g)))
   }));
+  const unknownFactors = fs.filter((f) => f.unknown).map((f) => f.key);
+  let band = bandOf(score);
+  if (unknownFactors.length && band === 'low') band = 'moderate';
   return {
-    model: 'risk-model/1.0', score, band: bandOf(score),
+    model: 'risk-model/1.0', score, band,
     interpretation: 'Internal prioritization indicator only; not a legal category, certification or safety determination.',
-    missingDataBehavior: 'Unknown inputs are scored 3 of 5 (mid-scale) and listed in unknownFactors; they are never treated as low.',
-    unknownFactors: fs.filter((f) => f.unknown).map((f) => f.key), factors: fs, sensitivity
+    missingDataBehavior: 'Unknown inputs are scored 3 of 5 (mid-scale) and listed in unknownFactors; they are never treated as low. Any unknown input prevents a low band.',
+    unknownFactors, factors: fs, sensitivity
   };
 }
 

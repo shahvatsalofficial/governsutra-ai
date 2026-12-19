@@ -9,9 +9,10 @@ npm install -g governsutra-ai     # bins: governsutra, governsutra-ai
 
 ## CLI
 ```
-governsutra init | register | import-manifests | list | assess | report
-governsutra evidence add|verify | scan | diff | audit [verify] | verify
-governsutra install-ide | serve | doctor | version | help
+governsutra init | register | update | retire | import-manifests | list | assess | report
+governsutra evidence add|verify | scan | diff | self-test | audit verify | verify | check
+governsutra secrets | intel | mcp | ui | backup | restore | migrate
+governsutra install-ide | uninstall-ide | serve | doctor | version | help
 Global options: --root DIR (default .)  --actor NAME
 ```
 Options are strict: unknown commands, duplicate options and missing values are errors. Exit codes: `0` ok, `1` error, `2` a check, drift or tamper finding.

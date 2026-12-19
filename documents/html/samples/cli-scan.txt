@@ -1,10 +1,15 @@
-$ governsutra scan --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-aAxVP1 --repo E:\Ai-Agents\GovernSutra-AI\fixtures\sample-repo
+$ governsutra scan --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-hImswq --repo E:\Ai-Agents\GovernSutra-AI\fixtures\sample-repo
 {
-  "saved": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\govsut-proof-aAxVP1\\.governsutra\\scans\\latest.json",
+  "saved": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\govsut-proof-hImswq\\.governsutra\\scans\\latest.json",
   "candidates": 4,
   "manifests": 1,
   "notes": [
     ".env.example exists; its contents were deliberately not read"
+  ],
+  "notScanned": [
+    "binary files other than listed model formats",
+    "git history (unless secrets --history)",
+    ".env values"
   ]
 }
 

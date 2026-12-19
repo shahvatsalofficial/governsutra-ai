@@ -14,14 +14,14 @@ GovernSutra is a local-first governance engineering system of record for AI syst
 | Application architecture | CLI commands, deterministic services, policy evaluation, reporting and read-only API. |
 | Component architecture | Core domain library, CLI adapter, server adapter, scanner, evidence store and report renderer. |
 | Data architecture | Versioned JSON records, schemas, evidence references, audit event chain and future relational adapter. |
-| Integration architecture | IDE instructions, repository manifests, future MCP, CI, model registry and data catalog adapters. |
+| Integration architecture | IDE instructions, repository manifests, read-only MCP stdio server, future CI, model registry and data catalog adapters. |
 | Security architecture | Least privilege, no-secret scanning, path containment, token-gated read API and explicit human consent. |
 | Deployment architecture | Local workstation first; future self-hosted topology requires separate identity, tenant, encryption and network design. |
 | Operations architecture | Tests, status reporting, evidence freshness, release checklist, backups and incident response roadmap. |
-| Experience architecture | CLI-first, accessible reports and future responsive dashboard with explicit unknown states. |
+| Experience architecture | CLI-first, accessible reports and a local offline dashboard with explicit unknown states. |
 
 ## Layers
-1. **Experience** — CLI, Markdown/JSON/HTML review reports, future dashboard.
+1. **Experience** — CLI, Markdown/JSON/HTML review reports, local offline dashboard.
 2. **Orchestration** — GovernSutra Prime plus bounded specialist agent contracts and eight workflows.
 3. **Domain** — AI system, model, tool, data source, affected person, control, evidence, exception, review and audit event.
 4. **Application services** — register, inventory, assess, evidence capture, change review, report and audit verification.

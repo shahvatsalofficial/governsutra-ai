@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Vatsal Shah
 import { esc, markdownSafe, verifySeal } from '../core/util.mjs';
 import { VERSION } from '../core/version.mjs';
 
 const TAGLINE = 'Know the system. Trace the evidence. Keep humans accountable.';
 const DISCLAIMER = 'This is an internal engineering review aid. It is not legal advice, a regulatory classification, a compliance determination, a certification or proof of safety.';
 
-const TITLES = { 'governsutra.assessment.v2': 'System Assessment', 'governsutra.audit.v1': 'Independent Audit Report', 'governsutra.diff.v1': 'Change Diff' };
+const TITLES = { 'governsutra.assessment.v2': 'System Assessment', 'governsutra.audit.v1': 'Self-test Report', 'governsutra.diff.v1': 'Change Diff' };
 const list = (a) => (a && a.length ? a.join('; ') : 'none');
 
 // One neutral block list feeds both renderers so Markdown and HTML always agree.

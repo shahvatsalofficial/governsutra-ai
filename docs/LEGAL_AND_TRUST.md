@@ -25,7 +25,7 @@ No network calls, no telemetry, no account. The tool stores metadata and SHA-256
 
 ## How to verify these claims
 1. `npm test` — behavior tests incl. negative and hostile cases.
-2. `governsutra audit --out DIR` — 31 checks; read the "Not tested / not claimed" section.
+2. `governsutra self-test --out DIR` — 31 checks; read the "Not tested / not claimed" section.
 3. `npm run proof` — raw TAP log, fuzz results, CLI transcripts, SHA256SUMS.
 4. Read the source: about 1,000 lines, no dependencies, `packages/core`.
 
