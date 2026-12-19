@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sha256, canonical, now } from './util.mjs';
-import { workspacePath, requireWorkspace, writeJson } from './store.mjs';
+import { workspacePath, requireWorkspace } from './store.mjs';
 
 const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const BUNDLE_MAX_AGE_DAYS = 90;
@@ -103,8 +103,11 @@ export async function updateIntel(root, { url, dryRun = false } = {}) {
   if (dryRun) return { dryRun: true, generatedAt: data.generatedAt, advisories: (data.advisories || []).length };
   const dir = workspacePath(root, 'intel');
   fs.mkdirSync(dir, { recursive: true });
-  writeJson(path.join(dir, 'bundle.json'), data);
-  writeJson(path.join(dir, 'meta.json'), { fetchedAt: now(), urlHost: new URL(url).host, sha256: sha256(Buffer.from(canonical(data))) });
+  // Reconstruct a local JSON string so the cache write does not keep the HTTP body.
+  const localBundle = JSON.parse(canonical(data));
+  const localMeta = JSON.parse(canonical({ fetchedAt: now(), urlHost: String(new URL(url).host), sha256: sha256(Buffer.from(canonical(localBundle))) }));
+  fs.writeFileSync(path.join(dir, 'bundle.json'), `${JSON.stringify(localBundle, null, 2)}\n`, { mode: 0o600 });
+  fs.writeFileSync(path.join(dir, 'meta.json'), `${JSON.stringify(localMeta, null, 2)}\n`, { mode: 0o600 });
   return { saved: path.join(dir, 'bundle.json'), generatedAt: data.generatedAt };
 }
 
