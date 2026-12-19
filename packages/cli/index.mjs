@@ -140,7 +140,12 @@ export async function main(argv) {
   const dry = o['dry-run'] === true;
   switch (cmd) {
     case 'help': out(HELP); break;
-    case 'version': out(VERSION); break;
+    case 'version': {
+      const color = !process.env.NO_COLOR && process.stdout.isTTY;
+      const name = color ? '\u001b[35mGovernSutra AI\u001b[0m' : 'GovernSutra AI';
+      out(`${name}\n${VERSION}`);
+      break;
+    }
     case 'init': out(ensureWorkspace(root)); break;
     case 'register': out(registerSystem(root, readJson(need(o, 'input'), 'input'), actor, { dryRun: dry })); break;
     case 'update': out(updateSystem(root, need(o, 'id'), readJson(need(o, 'input'), 'input'), actor, { dryRun: dry })); break;

@@ -8,7 +8,7 @@
 - Offline intelligence bundle, secret scan (values never stored), stack/EOL, data-store, IaC, MCP, and CI checks, SARIF import/export, CycloneDX/SPDX AI-BOM.
 - Operator features: discover draft, affected, calendar/ICS, incidents, drill, evidence pack, CSV import/export, SaaS templates, portfolio, eval import, framework pack dates, read-only MCP, offline UI.
 - IDE install merges instruction files inside marked blocks, copies skills to host load paths, and supports uninstall.
-- Brand kit assets under `assets/brand/` and `docs/brand/`.
+- Brand kit assets under `assets/brand/` and `docs/brand/`, README light/dark logo, Pages brand page, manifest and report logos.
 - CI: Windows and Ubuntu only, SHA-pinned Actions, CodeQL, Scorecard, dependency review, coverage gates.
 
 ### Changed
@@ -16,7 +16,7 @@
 - `assess` exits 2 when any rule fails. Unknown CLI flags are rejected.
 - Exceptions last at most 366 days. GOV-003 is not-applicable and excluded from pass counts.
 - Local API uses timing-safe token compare, Host checks, and never creates a workspace.
-- `main` branch protection requires pull requests and green CI.
+- After this release merges, `main` protection is updated to require pull requests and green CI. Force-push and deletion stay blocked.
 
 ### Fixed
 - Truncating the tail of `audit.jsonl` is detected via checkpoint. `doctor --repair` refuses to rewrite the checkpoint from a truncated log.
@@ -27,6 +27,8 @@
 - `intel update` validates bundle schema and digest, uses HTTPS with a timeout, and rejects oversized bodies.
 - Dashboard and API reject non-loopback Host headers. MCP `list` returns summary fields only.
 - Backup and restore skip the lock file so a restore cannot leave the workspace locked.
+- Scan notes skipped symlink manifests. File reads use open, fstat and read so a path cannot change between check and use.
+- Intel update writes only known bundle fields. Docs path sanitizing replaces every `../`.
 
 ## 0.2.2 — 2026-11-25
 

@@ -76,10 +76,10 @@ export function ensureWorkspace(root = '.') {
     fs.mkdirSync(workspacePath(base, d), { recursive: true, mode: 0o700 });
   }
   const registryPath = workspacePath(base, 'registry.json');
-  if (!fs.existsSync(registryPath)) writeJson(registryPath, { schemaVersion: SCHEMA_VERSION, createdAt: now(), updatedAt: now(), systems: [] });
+  try { fs.accessSync(registryPath); } catch { writeJson(registryPath, { schemaVersion: SCHEMA_VERSION, createdAt: now(), updatedAt: now(), systems: [] }); }
   const auditPath = workspacePath(base, 'audit.jsonl');
-  if (!fs.existsSync(auditPath)) fs.writeFileSync(auditPath, '', { mode: 0o600 });
+  try { fs.writeFileSync(auditPath, '', { flag: 'wx', mode: 0o600 }); } catch (e) { if (e.code !== 'EEXIST') throw e; }
   const headPath = workspacePath(base, 'audit.head.json');
-  if (!fs.existsSync(headPath)) writeJson(headPath, { eventCount: 0, headHash: 'GENESIS', updatedAt: now() });
+  try { fs.accessSync(headPath); } catch { writeJson(headPath, { eventCount: 0, headHash: 'GENESIS', updatedAt: now() }); }
   return { root: base, registryPath, auditPath, headPath };
 }

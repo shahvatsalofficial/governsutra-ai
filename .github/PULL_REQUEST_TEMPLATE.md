@@ -1,9 +1,14 @@
+Required reviewer: `vatsalshah-ai`
+
 ## What changed?
 
 ## Evidence and tests
 - [ ] `npm test`
+- [ ] `npm run coverage`
 - [ ] `npm run doctor`
 - [ ] `npm run demo`
+- [ ] `npm run docs:check`
+- [ ] `npm run brand:check`
 
 ## Privacy / security impact
 

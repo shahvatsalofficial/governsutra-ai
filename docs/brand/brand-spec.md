@@ -1,6 +1,6 @@
 # GovernSutra AI - logo and brand specification (v1.0, proposal for owner approval)
 
-**Repo / product:** shahvatsalofficial/governsutra-ai (GovernSutra AI, CLI v0.3.0, npm `governsutra-ai`). Canonical files live in `assets/brand/` and `docs/brand/` in this repository. Same family as the other Sutra marks (rounded square, stitched seam, a thread). Own colour family: **plum** (others: rose, rust, teal, green, blue, indigo, graphite + lime).
+**Repo / product:** shahvatsalofficial/governsutra-ai (GovernSutra AI, CLI v0.2.2, npm `governsutra-ai`). Files: Google Drive, Work / Open-Source / GovernSutra AI (svg, png, jpeg, ico, brand-kit.html, tokens). Same family as the other Sutra marks (rounded square, stitched seam, a thread). Own colour family: **plum** (others: rose, rust, teal, green, blue, indigo, graphite + lime).
 
 ## Concept
 G is drawn as one line (govern). A dotted **thread** (the sutra) leaves the end of the G and joins a **diamond seal with a dot**: a record that is sealed and can be checked. The seal is joined on purpose: in GovernSutra nothing counts until it is sealed (SHA-256 seal, hash-chained audit log). The seal is a diamond, not a ring, so the mark never reads as the word "Go" (the programming language). Avoids shield, padlock, scales, gavel and robot clichés. Reads at 16 px (favicon drawing: bigger G only).

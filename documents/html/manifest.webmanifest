@@ -1,0 +1,21 @@
+{
+  "name": "GovernSutra AI",
+  "short_name": "GovernSutra",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FBF8FE",
+  "theme_color": "#5B2C83",
+  "icons": [
+    {
+      "src": "brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "brand/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

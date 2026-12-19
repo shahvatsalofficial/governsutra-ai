@@ -289,8 +289,9 @@ test('installHost refusal leaves no partial install', () => {
 });
 
 test('CLI: version, help, strict option parsing', () => {
-  assert.equal(run(['version']).stdout.trim(), VERSION);
-  assert.equal(run(['--version']).stdout.trim(), VERSION);
+  assert.equal(run(['version']).stdout.trim().split(/\r?\n/).pop(), VERSION);
+  assert.equal(run(['--version']).stdout.trim().split(/\r?\n/).pop(), VERSION);
+  assert.match(run(['--version']).stdout, /GovernSutra AI/);
   assert.match(run(['help']).stdout, /Know the system/);
   assert.notEqual(run(['list', '--root']).status, 0);
   assert.match(run(['list', '--root', temp(), '--root', temp()]).stderr, /Duplicate option/);

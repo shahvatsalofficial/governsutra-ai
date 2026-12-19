@@ -1,8 +1,12 @@
 # GovernSutra AI
 
 <p align="center">
-  <img src="assets/brand/logo-horizontal-light.svg" alt="GovernSutra AI logo" width="420">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-horizontal-dark.svg">
+    <img src="assets/brand/logo-horizontal-light.svg" alt="GovernSutra AI" width="360">
+  </picture>
 </p>
+<p align="center"><a href="https://shahvatsalofficial.github.io/governsutra-ai/brand.html">Brand kit</a></p>
 
 **Know the system. Trace the evidence. Keep humans accountable.**
 
@@ -11,6 +15,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Dependencies: 0](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
 ![Node >=22](https://img.shields.io/badge/node-%3E%3D22-informational)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/shahvatsalofficial/governsutra-ai/badge)](https://scorecard.dev/viewer/?uri=github.com/shahvatsalofficial/governsutra-ai)
 
 GovernSutra AI is an open-source, **local-first AI system governance CLI**. It keeps an inspectable register of your AI systems (intended use, owners, models, tools, MCP servers, data sources, human checkpoints, controls), links each record to real repository artifacts, evaluates ten transparent governance rules, and produces **audit reports in Markdown, HTML and JSON**. No API key, no cloud, no telemetry, zero runtime dependencies.
 

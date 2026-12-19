@@ -1,0 +1,38 @@
+{
+ "name": "GovernSutra AI",
+ "version": "1.0",
+ "colors": {
+  "plum": "#5B2C83",
+  "orchid": "#8B4FC2",
+  "lilac": "#E4D0FA",
+  "glow": "#C9A0F5",
+  "ink": "#170F20",
+  "paper": "#FBF8FE",
+  "deep": "#100A18",
+  "fog": "#F1EAF9",
+  "white": "#FFFFFF"
+ },
+ "gradient": {
+  "angle": 135,
+  "from": "#5B2C83",
+  "to": "#8B4FC2"
+ },
+ "radius": 15,
+ "font": "Inter",
+ "contrast": {
+  "white_on_plum": 9.85,
+  "plum_on_paper": 9.36,
+  "white_on_orchid": 5.26,
+  "lilac_on_deep": 13.63,
+  "glow_on_deep": 9.11,
+  "ink_on_paper": 17.73,
+  "fog_on_deep": 16.57,
+  "plum_on_deep": 1.98
+ },
+ "themes": [
+  "auto",
+  "light",
+  "dark",
+  "mix"
+ ]
+}

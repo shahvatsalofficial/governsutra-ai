@@ -81,12 +81,21 @@ export async function updateIntel(root, { url, dryRun = false } = {}) {
   if (declared > 8 * 1024 * 1024) throw new Error('intel bundle exceeds 8 MiB');
   const text = await res.text();
   if (text.length > 8 * 1024 * 1024) throw new Error('intel bundle exceeds 8 MiB');
-  const data = assertIntelBundle(JSON.parse(text));
+  const parsed = assertIntelBundle(JSON.parse(text));
+  const data = {
+    schema: parsed.schema,
+    generatedAt: parsed.generatedAt,
+    advisories: parsed.advisories,
+    eol: parsed.eol,
+    modelRetirements: parsed.modelRetirements,
+    sources: parsed.sources,
+    sha256: parsed.sha256
+  };
   if (dryRun) return { dryRun: true, generatedAt: data.generatedAt, advisories: (data.advisories || []).length };
   const dir = workspacePath(root, 'intel');
   fs.mkdirSync(dir, { recursive: true });
   writeJson(path.join(dir, 'bundle.json'), data);
-  writeJson(path.join(dir, 'meta.json'), { fetchedAt: now(), urlHost: new URL(url).host, sha256: sha256(Buffer.from(text)) });
+  writeJson(path.join(dir, 'meta.json'), { fetchedAt: now(), urlHost: new URL(url).host, sha256: sha256(Buffer.from(canonical(data))) });
   return { saved: path.join(dir, 'bundle.json'), generatedAt: data.generatedAt };
 }
 

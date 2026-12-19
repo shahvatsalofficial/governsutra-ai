@@ -30,9 +30,16 @@ export function scanSecrets(repoRoot, { history = false } = {}) {
       if (ent.isDirectory()) walk(child, childRel);
       else if (ent.isFile()) {
         if (isSecretPath(childRel)) { skippedSecretFiles.push(childRel); continue; }
-        let st; try { st = fs.statSync(child); } catch { continue; }
-        if (st.size > 1024 * 1024) continue;
-        let text; try { text = fs.readFileSync(child, 'utf8'); } catch { continue; }
+        let fd;
+        try { fd = fs.openSync(child, 'r'); } catch { continue; }
+        let text;
+        try {
+          const st = fs.fstatSync(fd);
+          if (!st.isFile() || st.size > 1024 * 1024) continue;
+          text = fs.readFileSync(fd, 'utf8');
+        } catch { continue; }
+        finally { fs.closeSync(fd); }
+        if (typeof text !== 'string') continue;
         for (const hit of findSecrets(text, { path: childRel })) findings.push({ ...hit, rotate: rotateHint(hit.type) });
       }
     }
@@ -151,10 +158,15 @@ export function scanMcpSecurity(repoRoot) {
   const base = path.resolve(repoRoot);
   for (const rel of ['AGENTS.md', 'CLAUDE.md', '.cursor/rules']) {
     const p = path.join(base, rel);
-    if (fs.existsSync(p) && fs.statSync(p).isFile()) {
-      const t = fs.readFileSync(p, 'utf8');
+    let fd;
+    try { fd = fs.openSync(p, 'r'); } catch { continue; }
+    try {
+      const st = fs.fstatSync(fd);
+      if (!st.isFile() || st.size > 1024 * 1024) continue;
+      const t = fs.readFileSync(fd, 'utf8');
       if (/[\u200B-\u200F\u202A-\u202E\u2066-\u2069]/.test(t)) findings.push({ file: rel, issue: 'hidden-unicode', fix: 'Remove bidirectional or zero-width characters from instruction files.' });
-    }
+    } catch { continue; }
+    finally { fs.closeSync(fd); }
   }
   return { schema: 'governsutra.mcp-security.v1', servers: scan.candidates.filter((x) => x.type === 'mcp-server'), findings };
 }

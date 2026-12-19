@@ -1,0 +1,9 @@
+:root{--gs-plum:#5B2C83;--gs-orchid:#8B4FC2;--gs-lilac:#E4D0FA;--gs-glow:#C9A0F5;--gs-ink:#170F20;--gs-paper:#FBF8FE;--gs-deep:#100A18;--gs-fog:#F1EAF9;
+--gs-gradient:linear-gradient(135deg,#5B2C83,#8B4FC2);--gs-radius:15px;--gs-font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+/* Light (default) */
+:root,[data-theme=light]{--bg:var(--gs-paper);--fg:var(--gs-ink);--accent:var(--gs-plum);--panel:#fff;--border:#E4DAEE;--code-bg:var(--gs-deep);--code-fg:var(--gs-fog)}
+/* Dark */
+[data-theme=dark]{--bg:var(--gs-deep);--fg:var(--gs-fog);--accent:var(--gs-glow);--panel:#1B1226;--border:#33264A;--code-bg:#0A0610;--code-fg:var(--gs-fog)}
+/* Mix: dark header and code panels over a light reading area */
+[data-theme=mix]{--bg:var(--gs-paper);--fg:var(--gs-ink);--accent:var(--gs-plum);--panel:#fff;--border:#E4DAEE;--header-bg:var(--gs-deep);--header-fg:var(--gs-fog);--code-bg:var(--gs-deep);--code-fg:var(--gs-fog)}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--bg:var(--gs-deep);--fg:var(--gs-fog);--accent:var(--gs-glow);--panel:#1B1226;--border:#33264A;--code-bg:#0A0610;--code-fg:var(--gs-fog)}}

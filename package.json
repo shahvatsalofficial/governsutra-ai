@@ -23,6 +23,7 @@
     "proof": "node scripts/proof.mjs",
     "docs:build": "node documents/build.mjs",
     "docs:check": "node scripts/check-links.mjs",
+    "brand:check": "node scripts/check-brand.mjs --built",
     "pack:check": "npm pack --dry-run"
   },
   "bin": {

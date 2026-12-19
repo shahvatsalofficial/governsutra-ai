@@ -25,7 +25,7 @@ jobs:
         run: |
           SHA="${GITHUB_SHA}"
           for i in 1 2 3 4 5 6 7 8 9 10; do
-            STATUS=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}/check-runs" --jq '[.check_runs[] | select(.name | test("^test \\(|^coverage gates$|^npm pack|^secret scan$|^analyze$"))] | if length == 0 then "pending" elif all(.conclusion == "success" or .conclusion == "skipped" or .conclusion == "neutral") then "ok" else "fail" end')
+            STATUS=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}/check-runs" --jq '[.check_runs[] | select(.name | test("^test \\(|^coverage gates$|^npm pack|^secret scan$|^analyze$|^docs links and brand$"))] | if length == 0 then "pending" elif all(.conclusion == "success" or .conclusion == "skipped" or .conclusion == "neutral") then "ok" else "fail" end')
             echo "CI gate: ${STATUS}"
             if [ "$STATUS" = "ok" ]; then exit 0; fi
             if [ "$STATUS" = "fail" ]; then echo "Required checks failed"; exit 1; fi

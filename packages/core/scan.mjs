@@ -148,7 +148,11 @@ function walkRepo(base, notes) {
     for (const ent of ents) {
       if (out.length >= MAX_WALK_FILES) break;
       const childRel = rel ? `${rel}/${ent.name}` : ent.name;
-      if (ent.isSymbolicLink()) { skipped.push(`${childRel} (symlink)`); continue; }
+      if (ent.isSymbolicLink()) {
+        skipped.push(`${childRel} (symlink)`);
+        notes.push(`${childRel} skipped: not a regular non-symlink file`);
+        continue;
+      }
       if (ent.isDirectory()) {
         if (IGNORE_DIRS.has(ent.name)) { skipped.push(`${childRel}/ (ignored directory)`); continue; }
         visit(path.join(dir, ent.name), depth + 1, childRel);
@@ -173,10 +177,10 @@ function scanLockText(file, source, found) {
 function scanGoJavaDotnetRust(file, source, found) {
   const text = file.text;
   const hits = [
-    [/github.com\/sashabaranov\/go-openai|github.com\/openai\/openai-go/i, 'OpenAI Go client'],
-    [/com.theokanning.openai|com.azure.ai.openai/i, 'OpenAI/Azure Java client'],
-    [/Azure.AI.OpenAI|OpenAI/i, '.NET AI client'],
-    [/async-openai|openai-api/i, 'OpenAI Rust client']
+    [/(?:^|[^A-Za-z0-9.-])github\.com\/sashabaranov\/go-openai|(?:^|[^A-Za-z0-9.-])github\.com\/openai\/openai-go/i, 'OpenAI Go client'],
+    [/(?:^|[^A-Za-z0-9.])com\.theokanning\.openai|(?:^|[^A-Za-z0-9.])com\.azure\.ai\.openai/i, 'OpenAI/Azure Java client'],
+    [/(?:^|[^A-Za-z0-9.])Azure\.AI\.OpenAI|(?:^|[^A-Za-z0-9.])OpenAI(?:$|[^A-Za-z0-9.])/i, '.NET AI client'],
+    [/(?:^|[^A-Za-z0-9-])async-openai|(?:^|[^A-Za-z0-9-])openai-api/i, 'OpenAI Rust client']
   ];
   for (const [re, label] of hits) if (re.test(text)) found.push(candidate('sdk-dependency', label, 'declared', source, 'medium', { sourceSha256: file.sha256 }));
 }
@@ -197,8 +201,19 @@ function scanModelFile(base, rel, found, notes) {
   try { st = fs.lstatSync(abs); } catch { return; }
   if (!st.isFile() || st.isSymbolicLink()) return;
   const executable = ext === '.pkl' || ext === '.pickle';
+  let digest = 'skipped-oversize';
+  if (st.size <= MAX_FILE_BYTES) {
+    let fd;
+    try {
+      fd = fs.openSync(abs, 'r');
+      const opened = fs.fstatSync(fd);
+      if (!opened.isFile() || opened.size > MAX_FILE_BYTES) return;
+      digest = sha256(fs.readFileSync(fd));
+    } catch { return; }
+    finally { if (fd !== undefined) fs.closeSync(fd); }
+  }
   found.push(candidate('local-model-file', path.basename(rel), String(st.size), rel, 'high', {
-    metadata: { format: ext.slice(1), sizeBytes: st.size, sha256: st.size <= MAX_FILE_BYTES ? sha256(fs.readFileSync(abs)) : 'skipped-oversize', executesOnLoad: executable, note: executable ? 'Pickle formats can execute code when loaded. GovernSutra never loads model files.' : 'Model file observed; not loaded.' }
+    metadata: { format: ext.slice(1), sizeBytes: st.size, sha256: digest, executesOnLoad: executable, note: executable ? 'Pickle formats can execute code when loaded. GovernSutra never loads model files.' : 'Model file observed; not loaded.' }
   }));
 }
 

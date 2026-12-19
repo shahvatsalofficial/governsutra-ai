@@ -78,7 +78,8 @@ export function installHost({ host, target, force = false, dryRun = false }) {
     }
     for (const [a, b] of instructionFiles) {
       const incoming = fs.readFileSync(a, 'utf8');
-      const existing = fs.existsSync(b) ? fs.readFileSync(b, 'utf8') : '';
+      let existing = '';
+      try { existing = fs.readFileSync(b, 'utf8'); } catch (e) { if (e.code !== 'ENOENT') throw e; }
       if (existing && !existing.includes(MARK_START) && !force) {
         // keep user file; append marked block
       }

@@ -1,13 +1,28 @@
 (function () {
   var root = document.documentElement, body = document.body;
-  function setTheme(t) {
-    root.setAttribute('data-theme', t);
-    try { localStorage.setItem('gs-theme', t); } catch (e) { /* ignore */ }
+  var order = ['auto', 'light', 'dark', 'mix'];
+  function resolve(choice) {
+    if (choice === 'auto') {
+      try { return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'light'; }
+    }
+    return choice;
+  }
+  function setTheme(choice) {
+    var resolved = resolve(choice);
+    root.setAttribute('data-theme', resolved);
+    root.setAttribute('data-theme-choice', choice);
+    try { localStorage.setItem('gs-theme', choice); } catch (e) { /* ignore */ }
     var b = document.getElementById('theme-btn');
-    if (b) { b.setAttribute('aria-pressed', t === 'dark'); b.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'); }
+    if (b) { b.setAttribute('aria-pressed', choice !== 'light'); b.setAttribute('aria-label', 'Theme ' + choice + '. Switch theme'); }
   }
   var tb = document.getElementById('theme-btn');
-  if (tb) { setTheme(root.getAttribute('data-theme') || 'light'); tb.addEventListener('click', function () { setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); }); }
+  if (tb) {
+    setTheme(root.getAttribute('data-theme-choice') || 'auto');
+    tb.addEventListener('click', function () {
+      var cur = root.getAttribute('data-theme-choice') || 'auto';
+      setTheme(order[(order.indexOf(cur) + 1) % order.length]);
+    });
+  }
 
   var mb = document.getElementById('menu-btn');
   function menu(open) { body.classList.toggle('nav-open', open); if (mb) { mb.setAttribute('aria-expanded', String(open)); mb.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); } }
