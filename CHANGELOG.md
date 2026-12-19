@@ -5,7 +5,7 @@
 ### Fixed
 - File reads for scan, evidence and model hashes use an opened descriptor after `fstat`.
 - Intel update writes only reconstructed string and boolean fields, as a local JSON cache rather than the HTTP body.
-- Intel cache writes go through `isolateIntelCache`, which copies JSON primitives into new objects and drops prototype keys.
+- Intel cache writes go through `isolateIntelCache`, which copies JSON primitives into new objects and drops prototype keys. That local copy is what CodeQL sees at the file write.
 - Docs slug sanitizing strips tags until none remain. Version tests escape dots in regular expressions.
 - Release workflow keeps top-level `contents: read` and grants write only to the publish job.
 - Release CI gate waits while required checks are still running, instead of treating an unfinished check as a failure.
