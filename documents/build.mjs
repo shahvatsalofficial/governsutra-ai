@@ -19,7 +19,12 @@ const V = {
   FUZZ: FUZZN, CRASHED: fuzz.unexpectedExceptions + fuzz.invariantViolations + fuzz.scanUnexpected + fuzz.rendererEscapeFailures
 };
 const sub = (t) => t.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in V)) throw new Error('Unknown placeholder ' + k); return String(V[k]); });
-const slug = (s) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slug = (s) => {
+  let t = String(s).toLowerCase();
+  let prev;
+  do { prev = t; t = t.replace(/<[^>]*>/g, ''); } while (t !== prev);
+  return t.replace(/[<>]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+};
 
 // ---------- real CLI runs for the scenarios ----------
 const CLI = path.join(PROJECT, 'packages/cli/index.mjs'), FX = (p) => path.join(PROJECT, 'fixtures', p);

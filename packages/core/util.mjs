@@ -1,4 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Vatsal Shah
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 
 export const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
@@ -31,3 +34,20 @@ export function verifySeal(report) {
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const markdownSafe = (s) => String(s ?? '').replace(/\r?\n/g, ' ').replace(/[\\`*_{}\[\]()#!|<>~]/g, '\\$&');
+
+// Opens a path, then reads from the file descriptor so a later path swap cannot change the bytes.
+export function openRegularFile(abs, maxBytes) {
+  let fd;
+  try {
+    const flags = fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0);
+    fd = fs.openSync(abs, flags);
+    const st = fs.fstatSync(fd);
+    if (!st.isFile()) return null;
+    if (maxBytes != null && st.size > maxBytes) return { oversize: true, size: st.size };
+    return { buf: fs.readFileSync(fd), size: st.size };
+  } catch {
+    return null;
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+  }
+}

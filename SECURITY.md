@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please report vulnerabilities **privately** through GitHub: open the repository's **Security** tab and choose **Report a vulnerability** (private advisory). Do not open a public issue and do not publish exploit details before a coordinated fix. This is a volunteer project; there is no SLA, but reports are triaged as soon as practical.
+Please report vulnerabilities **privately** through GitHub: open the repository's **Security** tab and choose **Report a vulnerability** (private advisory), or use https://github.com/shahvatsalofficial/governsutra-ai/security/advisories/new. Do not open a public issue and do not publish exploit details before a coordinated fix. This is a volunteer project; there is no SLA, but reports are triaged as soon as practical.
 
 Useful details: affected version (`governsutra version`), OS and Node version, a minimal reproduction using synthetic data, and the impact you expect.
 
