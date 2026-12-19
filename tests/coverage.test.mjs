@@ -13,7 +13,7 @@ import {
 } from '../packages/core/index.mjs';
 import { scanRepository } from '../packages/core/scan.mjs';
 import { diffSystems } from '../packages/core/diff.mjs';
-import { loadIntel, matchVulnerabilities, updateIntel } from '../packages/core/intel.mjs';
+import { loadIntel, matchVulnerabilities, updateIntel, isolateIntelCache } from '../packages/core/intel.mjs';
 import { importSarif, importBom, importEval, scanSecrets, checkProject, exportBom } from '../packages/core/features.mjs';
 import { handleMcp } from '../packages/mcp/index.mjs';
 import { createGovernanceServer } from '../packages/server/index.mjs';
@@ -77,6 +77,55 @@ test('intel update rejects non-https; secrets history and csv errors', async () 
   scanSecrets(r, { history: true });
   assert.equal(containsSecret({ a: 1 }), false);
   assert.match(redactSecrets('password = "abcdefgh"'), /REDACTED/);
+});
+
+test('intel cache isolate copies primitives and update writes reconstructed files', async () => {
+  assert.deepEqual(isolateIntelCache({ a: 'x', n: 1, ok: true, z: null }), { a: 'x', n: 1, ok: true, z: null });
+  assert.throws(() => isolateIntelCache({ n: Number.NaN }), /finite/);
+  assert.throws(() => isolateIntelCache({ f: () => 1 }), /JSON primitives/);
+  assert.throws(() => isolateIntelCache(undefined), /JSON primitives/);
+  let nested = 'leaf';
+  for (let i = 0; i < 10; i++) nested = [nested];
+  assert.throws(() => isolateIntelCache(nested), /nesting/);
+  const polluted = isolateIntelCache(JSON.parse('{"__proto__": {"x": 1}, "ok": true}'));
+  assert.equal(polluted.ok, true);
+  assert.equal(Object.prototype.x, undefined);
+
+  const r = temp(); ensureWorkspace(r);
+  const bundle = JSON.parse(fs.readFileSync(path.join(root, 'fixtures/intel/bundle.json'), 'utf8'));
+  const orig = globalThis.fetch;
+  globalThis.fetch = async () => ({
+    ok: true,
+    status: 200,
+    headers: { get: (name) => (name === 'content-length' ? String(JSON.stringify(bundle).length) : null) },
+    text: async () => JSON.stringify(bundle)
+  });
+  try {
+    const dry = await updateIntel(r, { url: 'https://intel.example.invalid/bundle.json', dryRun: true });
+    assert.equal(dry.dryRun, true);
+    assert.equal(fs.existsSync(path.join(r, '.governsutra', 'intel', 'bundle.json')), false);
+    const saved = await updateIntel(r, { url: 'https://intel.example.invalid/bundle.json' });
+    const cached = JSON.parse(fs.readFileSync(saved.saved, 'utf8'));
+    assert.equal(cached.schema, 'governsutra.intel.v1');
+    assert.equal(cached.advisories[0].id, 'GS-TEST-0001');
+    const meta = JSON.parse(fs.readFileSync(path.join(r, '.governsutra', 'intel', 'meta.json'), 'utf8'));
+    assert.equal(meta.urlHost, 'intel.example.invalid');
+    assert.match(meta.sha256, /^[a-f0-9]{64}$/);
+    globalThis.fetch = async () => ({
+      ok: false, status: 503, headers: { get: () => null }, text: async () => ''
+    });
+    await assert.rejects(() => updateIntel(r, { url: 'https://intel.example.invalid/bundle.json' }), /HTTP 503/);
+    globalThis.fetch = async () => ({
+      ok: true, status: 200, headers: { get: () => String(9 * 1024 * 1024) }, text: async () => '{}'
+    });
+    await assert.rejects(() => updateIntel(r, { url: 'https://intel.example.invalid/bundle.json' }), /8 MiB/);
+    globalThis.fetch = async () => ({
+      ok: true, status: 200, headers: { get: () => '0' }, text: async () => 'x'.repeat(8 * 1024 * 1024 + 1)
+    });
+    await assert.rejects(() => updateIntel(r, { url: 'https://intel.example.invalid/bundle.json' }), /8 MiB/);
+  } finally {
+    globalThis.fetch = orig;
+  }
 });
 
 test('sarif, bom import, eval import, check baseline, spdx bom', () => {
