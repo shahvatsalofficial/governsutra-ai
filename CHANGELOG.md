@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Release CI gate waits while required checks are still running, instead of treating an unfinished check as a failure.
+- Documentation footer reports recorded passing tests as `pass/total`, matching `docs/proof`.
+- Operations notes list `docs:check` and `brand:check`, and record that trusted publishing is already in use.
+
 ## 0.3.0 — 2026-12-20
 
 ### Added
@@ -16,7 +23,7 @@
 - `assess` exits 2 when any rule fails. Unknown CLI flags are rejected.
 - Exceptions last at most 366 days. GOV-003 is not-applicable and excluded from pass counts.
 - Local API uses timing-safe token compare, Host checks, and never creates a workspace.
-- After this release merges, `main` protection is updated to require pull requests and green CI. Force-push and deletion stay blocked.
+- `main` protection requires a pull request and green CI. Force-push and deletion stay blocked. Required approving reviews are 0 so the owner is not locked out under enforce_admins.
 
 ### Fixed
 - Truncating the tail of `audit.jsonl` is detected via checkpoint. `doctor --repair` refuses to rewrite the checkpoint from a truncated log.
