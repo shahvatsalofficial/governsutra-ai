@@ -34,6 +34,29 @@ export function loadIntel(root) {
   return { present: true, stale, ageDays, data, digest, path: p, signatureOk: !expected || expected === computed, unsigned: !expected };
 }
 
+// Copy only JSON primitives into new objects so the cache write is a local value, not the HTTP body.
+export function isolateIntelCache(value, depth = 0) {
+  if (depth > 8) throw new Error('intel cache nesting exceeds 8');
+  if (value === null) return null;
+  const kind = typeof value;
+  if (kind === 'string') return String(value);
+  if (kind === 'boolean') return Boolean(value);
+  if (kind === 'number') {
+    if (!Number.isFinite(value)) throw new Error('intel cache numbers must be finite');
+    return Number(value);
+  }
+  if (Array.isArray(value)) return value.map((item) => isolateIntelCache(item, depth + 1));
+  if (kind === 'object') {
+    const out = {};
+    for (const key of Object.keys(value)) {
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+      out[key] = isolateIntelCache(value[key], depth + 1);
+    }
+    return out;
+  }
+  throw new Error('intel cache values must be JSON primitives, arrays or objects');
+}
+
 export function assertIntelBundle(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('intel bundle must be a JSON object');
   if (data.schema !== 'governsutra.intel.v1') throw new Error('intel bundle schema must be governsutra.intel.v1');
@@ -103,9 +126,12 @@ export async function updateIntel(root, { url, dryRun = false } = {}) {
   if (dryRun) return { dryRun: true, generatedAt: data.generatedAt, advisories: (data.advisories || []).length };
   const dir = workspacePath(root, 'intel');
   fs.mkdirSync(dir, { recursive: true });
-  // Reconstruct a local JSON string so the cache write does not keep the HTTP body.
-  const localBundle = JSON.parse(canonical(data));
-  const localMeta = JSON.parse(canonical({ fetchedAt: now(), urlHost: String(new URL(url).host), sha256: sha256(Buffer.from(canonical(localBundle))) }));
+  const localBundle = isolateIntelCache(data);
+  const localMeta = isolateIntelCache({
+    fetchedAt: now(),
+    urlHost: String(new URL(url).host),
+    sha256: sha256(Buffer.from(canonical(localBundle)))
+  });
   fs.writeFileSync(path.join(dir, 'bundle.json'), `${JSON.stringify(localBundle, null, 2)}\n`, { mode: 0o600 });
   fs.writeFileSync(path.join(dir, 'meta.json'), `${JSON.stringify(localMeta, null, 2)}\n`, { mode: 0o600 });
   return { saved: path.join(dir, 'bundle.json'), generatedAt: data.generatedAt };

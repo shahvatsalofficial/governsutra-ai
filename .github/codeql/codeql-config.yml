@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Vatsal Shah
+name: GovernSutra CodeQL
+queries:
+  - uses: security-extended
+packs:
+  - ./.github/codeql/packs/javascript-models

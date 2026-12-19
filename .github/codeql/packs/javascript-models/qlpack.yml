@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Vatsal Shah
+name: governsutra/javascript-models
+version: 1.0.0
+library: true
+dependencies:
+  codeql/javascript-all: "*"
