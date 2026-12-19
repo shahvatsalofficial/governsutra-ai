@@ -1,5 +1,13 @@
 # GovernSutra AI
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-horizontal-dark.svg">
+    <img src="assets/brand/logo-horizontal-light.svg" alt="GovernSutra AI" width="360">
+  </picture>
+</p>
+<p align="center"><a href="https://shahvatsalofficial.github.io/governsutra-ai/brand.html">Brand kit</a></p>
+
 **Know the system. Trace the evidence. Keep humans accountable.**
 
 [![CI](https://github.com/shahvatsalofficial/governsutra-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/shahvatsalofficial/governsutra-ai/actions/workflows/ci.yml)
@@ -7,6 +15,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Dependencies: 0](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
 ![Node >=22](https://img.shields.io/badge/node-%3E%3D22-informational)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/shahvatsalofficial/governsutra-ai/badge)](https://scorecard.dev/viewer/?uri=github.com/shahvatsalofficial/governsutra-ai)
 
 GovernSutra AI is an open-source, **local-first AI system governance CLI**. It keeps an inspectable register of your AI systems (intended use, owners, models, tools, MCP servers, data sources, human checkpoints, controls), links each record to real repository artifacts, evaluates ten transparent governance rules, and produces **audit reports in Markdown, HTML and JSON**. No API key, no cloud, no telemetry, zero runtime dependencies.
 
@@ -22,7 +31,7 @@ AI product owners, ML platform maintainers, security and privacy teams, risk own
 
 ```bash
 npx governsutra-ai doctor
-npx governsutra-ai audit --out ./governsutra-audit      # self-check report: .json .md .html
+npx governsutra-ai self-test --out ./governsutra-audit      # self-check report: .json .md .html
 ```
 
 ```bash
@@ -46,7 +55,10 @@ From a clone: `npm test`, `npm run doctor`, `npm run demo`, `npm run audit`.
 | Change diff for model, tool, data, prompt, owner and intended-use changes, with re-review triggers | `diff` | JSON, Markdown, HTML |
 | Evidence references (SHA-256, expiry, named verifier) with drift detection | `evidence add`, `evidence verify` | `.governsutra/evidence/index.json` |
 | Hash-chained audit log | `audit verify` | chain status and head hash |
-| Independent-style assurance report: 31 hostile-input checks, sealed with SHA-256 | `audit --out DIR` | `audit-report.json`, `.md`, `.html` |
+| Self-test report: hostile-input checks, sealed with SHA-256 | `self-test --out DIR` (alias `audit`) | `audit-report.json`, `.md`, `.html` |
+| Project governance check against the register and repository | `check` | pass/fail JSON; exit 2 on FAIL |
+| Offline secret scan (values never stored) | `secrets` | findings with fingerprints only |
+| Read-only MCP server and offline dashboard | `mcp`, `ui` | stdio tools; loopback HTML |
 | 20 agent role definitions, 26 portable `SKILL.md` skills, 8 workflows, 9 IDE adapters | `install-ide` | project-local files |
 | Read-only loopback API with bearer token | `serve` | JSON over `127.0.0.1` |
 
@@ -54,15 +66,15 @@ From a clone: `npm test`, `npm run doctor`, `npm run demo`, `npm run audit`.
 
 Real files, produced by this repository's code:
 
-- Assessment report: [`examples/reports/demo/assessment.md`](examples/reports/demo/assessment.md) · [`.html`](examples/reports/demo/assessment.html)
-- Independent-style audit report: [`examples/audit/audit-report.md`](examples/audit/audit-report.md) · [`.html`](examples/audit/audit-report.html)
+- Assessment report: [`examples/reports/demo/AI-SYS-001-assessment.md`](examples/reports/demo/AI-SYS-001-assessment.md) · [`.html`](examples/reports/demo/AI-SYS-001-assessment.html)
+- Self-test report: [`examples/audit/audit-report.md`](examples/audit/audit-report.md) · [`.html`](examples/audit/audit-report.html)
 - Raw TAP test log, fuzz results and CLI transcripts: [`docs/proof/`](docs/proof/README.md)
 
 A system record is plain JSON ([`fixtures/sample-system.json`](fixtures/sample-system.json), [schema](schemas/system.schema.json)). Repositories can carry owner-authored manifests in `governance/ai-systems/*.json`, optionally with an `integrity.sha256` digest ([format](docs/DATA_MODEL.md)).
 
 ## Safety model (what the code actually enforces)
 
-- **Offline.** No network calls. The optional API binds `127.0.0.1` only, requires a 24+ character bearer token, rejects every non-GET method and any request with an `Origin` header.
+- **Offline core.** Register, assess, scan, check and self-test make no network calls. Optional `intel update --url` is the only fetch and is opt-in. The API binds `127.0.0.1` only, requires a 24+ character bearer token, rejects every non-GET method and any request with an `Origin` header.
 - **Untrusted input.** Repository files, manifests, model cards and tool descriptions are data. Allowlisted file names only, 2 MiB cap, symlinks and paths outside the root are skipped, 200-manifest cap.
 - **No secrets.** `.env` files are never read (the scan only notes they exist). URL credentials in dependency strings are redacted. `.pem`, `.key`, `.ssh`, `.aws` and the governance workspace itself cannot be attached as evidence.
 - **Unknown stays unknown.** Missing risk inputs score mid-scale (never low) and are listed. A control marked verified without hashed evidence and a named verifier fails GOV-004. Expired evidence turns to unknown. File presence is never verification.
@@ -76,9 +88,10 @@ Read the [threat model](docs/THREAT_MODEL.md), the [evidence model](docs/EVIDENC
 Trust, but verify. Everything below is reproducible on your machine:
 
 ```bash
-npm test                                   # 78 tests (unit, integration, security, CLI end to end)
-npm run proof                              # regenerates docs/proof/: TAP log, fuzzing, CLI transcripts, sealed audit report
-node packages/cli/index.mjs audit --out out --force
+npm test                                   # unit, integration, security, CLI end to end
+npm run coverage                           # statement >= 90%, branch >= 80%
+npm run proof                              # regenerates docs/proof/: TAP log, fuzzing, CLI transcripts, sealed self-test report
+node packages/cli/index.mjs self-test --out out --force
 node packages/cli/index.mjs verify --report out/audit-report.json
 ```
 
@@ -99,7 +112,7 @@ Mapping packs for NIST AI RMF, ISO/IEC 42001, OECD AI Principles and the EU AI A
 
 ## Status and roadmap
 
-Implemented and tested: registry, rules, risk indicator, scanner, lockfile parsing, manifests, diff, evidence, audit chain, reports, assurance audit, API, installer. Planned, **not built**: dashboard, database storage, SSO/RBAC, signed attestations, MCP server, YAML manifests. See [STATUS](docs/STATUS.md) and [ROADMAP](ROADMAP.md).
+Implemented and tested: registry, rules, risk indicator, scanner, lockfile parsing, manifests, diff, evidence, audit chain, reports, self-test, project `check`, offline dashboard, read-only MCP server, API, installer. Planned, **not built**: multi-user database storage, SSO/RBAC, signed attestations, YAML manifests. See [STATUS](docs/STATUS.md) and [ROADMAP](ROADMAP.md).
 
 ## Documentation
 

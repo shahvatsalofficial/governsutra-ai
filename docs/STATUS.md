@@ -1,30 +1,38 @@
-# Implementation Status — 2026-11-19 (v0.2.0)
+# Implementation Status — 2026-12-20 (v0.3.0)
 
 Status vocabulary: `implemented` = code exists and tests cover it; `planned` = design only; `not verified` = no execution evidence. Planned work is never shown as complete.
 
 ## Implemented and tested
 | Area | Evidence |
 |---|---|
-| Registry, schema validation, duplicate and unsafe-ID rejection | `tests/core.test.mjs`, `tests/features.test.mjs` |
-| Ten rules, five statuses, reasons and owner actions | `features.test.mjs` (rule tests), audit checks A10-A15 |
-| Exceptions (human approver, expiry, reopen) | audit checks A13-A15 |
+| Registry, schema validation, duplicate and unsafe-ID rejection, lock and atomic writes | `tests/core.test.mjs`, `tests/features.test.mjs` |
+| Ten rules, five statuses, reasons and owner actions | `features.test.mjs` (rule tests), self-test checks A10-A15 |
+| Exceptions (human approver, 366-day max, expiry, reopen) | self-test checks A13-A15 |
 | Risk indicator, missing-data behavior, sensitivity | `features.test.mjs`, A10 |
-| Scanner: package.json, package-lock v1-v3, requirements, pyproject, poetry.lock, uv.lock, MCP configs, CI actions | `features.test.mjs`, fuzz in `docs/proof/fuzz-results.json` |
+| Scanner: walked tree, lockfiles, more ecosystems, source imports, local model files hashed and never loaded | `features.test.mjs`, `tests/coverage.test.mjs` |
 | Manifests `governance/ai-systems/*.json` with `integrity.sha256` | A21-A24 |
 | Diff with re-review triggers | A26, diff tests |
-| Evidence references, expiry, verifier, drift | `features.test.mjs` |
-| Hash-chained audit log | A01-A02 |
-| Reports: JSON, Markdown, HTML; sealed audit report | A16, A29, CLI tests |
+| Evidence references, expiry, verifier, drift, secret rejection | `features.test.mjs` |
+| Hash-chained audit log with checkpoint | A01-A02 |
+| Reports: JSON, Markdown, HTML; sealed self-test report | A16, A29, CLI tests |
 | Read-only loopback API | A19-A20, `server.test.mjs` |
-| `install-ide` for 9 hosts, overwrite protection, traversal refusal | A27-A28, CLI tests |
+| `install-ide` / `uninstall-ide` for 9 hosts | A27-A28, CLI tests |
+| `check`, `doctor --repair`, backup/restore/migrate | `tests/release.test.mjs`, `tests/cli-inprocess.test.mjs` |
+| Offline intel bundle, secrets, stack, data stores, IaC, MCP, CI scans | `tests/release.test.mjs` |
+| Read-only MCP server and offline UI | `tests/coverage.test.mjs` |
 | 20 agents, 26 skills, 10 rules, 8 workflows present | A30-A31 |
+| Coverage gates: statement ≥ 90%, branch ≥ 80% | `npm run coverage` |
 
-Run `npm test` and `npm run proof` to reproduce. Recorded numbers: [`docs/proof/environment.json`](proof/environment.json).
+Run `npm test`, `npm run coverage` and `npm run proof` to reproduce. Recorded numbers: [`docs/proof/environment.json`](proof/environment.json).
 
 ## Not implemented / not verified
-- No dashboard or multi-user web app; no database; no SSO, RBAC, tenant isolation or encryption at rest.
-- No MCP server (a read-only MCP server is planned, M5); no external connectors; YAML manifests are not parsed.
+- No multi-user web app; no database; no SSO, RBAC, tenant isolation or encryption at rest.
 - No digital signatures: seals and hash chains detect change but do not prove authorship.
 - Native execution of the 20 agents and 26 skills inside each IDE is **not verified**; adapters are instruction files.
 - No legal classification, compliance determination, certification or independent third-party audit.
-- Behavior on macOS and Linux is covered by the CI matrix when green; see the repository Actions tab. Local proof was produced on the host named in `environment.json`.
+- C1 design approval is a human decision. Only scriptable checks are evidenced here.
+- D5 “five new users complete the flow” is not proven. No user study was run.
+- D7 framework pack dates and mappings stay informational until a qualified reviewer confirms them. Current packs are `owner-unconfirmed`.
+- Intel fixture data is synthetic and unsigned. Empty `sha256` means unsigned-ok, not verified origin. Advisory matching is exact-version against the loaded bundle, not a live OSV/KEV feed.
+- Secret scan is pattern-based. `.env` and other secret-like files are noted and not read.
+- Required CI hosts are Ubuntu and Windows. macOS is not a required check.

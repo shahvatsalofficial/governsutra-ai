@@ -1,13 +1,13 @@
-$ governsutra assess --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-aAxVP1 --id AI-SYS-001 --format md
+$ governsutra assess --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-vtaRlw --id AI-SYS-001 --format md
 # GovernSutra AI — System Assessment: Customer Support Knowledge Assistant
 
 > **Decision:** `HUMAN_REVIEW_REQUIRED` — Automated checks never approve a system, an exception or a release. A named human owner decides.
 
 **System:** Customer Support Knowledge Assistant \(AI-SYS-001\)  
 **Lifecycle:** in-review  
-**Generated:** 2026-11-24T19:21:00.649Z  
+**Generated:** 2026-12-19T20:38:23.701Z  
 **Review scope:** Registry record plus attached evidence references only. No runtime, code or data inspection.  
-**Data cutoff (record last updated):** 2026-11-24T19:20:55.498Z  
+**Data cutoff (record last updated):** 2026-12-19T20:38:22.757Z  
 **Record provenance:** owner-declared  
 **Internal risk indicator:** 42/100 \(moderate\) — risk-model/1.0  
 **Inventory completeness:** 100% \(9/9\)  
@@ -19,7 +19,7 @@ $ governsutra assess --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-aA
 |---|---|---|---|---|
 | GOV-001 | Named accountability | high | pass | Owner and risk owner are named \(owner declaration, not verified\). |
 | GOV-002 | Intended use and boundaries | high | pass | Intended and prohibited uses are documented \(owner declaration\). |
-| GOV-003 | No compliance claims | block | pass | Engine design rule: output always requires human review and never states compliance. |
+| GOV-003 | No compliance claims | block | not-applicable | Design constraint, not a scored control: automated output never states legal compliance. This rule is excluded from pass counts. |
 | GOV-004 | Evidence provenance | high | unknown | No control is verified by a named reviewer; presence of a file is not verification. |
 | GOV-005 | Data minimization | block | pass | Data sources declared as metadata with no raw data attached \(owner declaration\). |
 | GOV-006 | Human decision authority | high | pass | Human checkpoints name a role and authority \(declared; actual intervention not evidenced\). |
@@ -39,7 +39,7 @@ $ governsutra assess --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-aA
 | Model transparency gap | 3 | 10 | declared | 38 | 46 |
 | Human oversight gap | 1 | 10 | declared | 42 | 50 |
 
-_Unknown inputs are scored 3 of 5 \(mid-scale\) and listed in unknownFactors; they are never treated as low._
+_Unknown inputs are scored 3 of 5 \(mid-scale\) and listed in unknownFactors; they are never treated as low. Any unknown input prevents a low band._
 
 ## Models, tools and data sources (owner declarations)
 
@@ -83,7 +83,7 @@ _Unknown inputs are scored 3 of 5 \(mid-scale\) and listed in unknownFactors; th
 - This is an internal engineering review aid. It is not legal advice, a regulatory classification, a compliance determination, a certification or proof of safety.
 
 ---
-GovernSutra AI 0.2.2 · Know the system. Trace the evidence. Keep humans accountable. · created by Vatsal Shah · Apache-2.0
+GovernSutra AI 0.3.0 · Know the system. Trace the evidence. Keep humans accountable. · created by Vatsal Shah · Apache-2.0
 
 _This is an internal engineering review aid. It is not legal advice, a regulatory classification, a compliance determination, a certification or proof of safety._
 

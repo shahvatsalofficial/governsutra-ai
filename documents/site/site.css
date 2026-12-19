@@ -1,6 +1,8 @@
-/* GovernSutra AI documentation site. Light is the default theme; dark is opt-in via the toggle. */
-:root,[data-theme=light]{color-scheme:light;--bg:#fff;--soft:#f5f7fc;--surface:#fff;--text:#0b1220;--muted:#566178;--border:#e1e7f1;--border-strong:#c5d0e2;--brand:#4338ca;--brand-2:#0e7490;--brand-soft:#eceefe;--on-brand:#fff;--ok:#0b7a43;--ok-bg:#e2f6eb;--warn:#8a5a00;--warn-bg:#fff1d2;--bad:#b4231a;--bad-bg:#fde6e3;--code:#f1f4fa;--shadow:0 1px 2px rgba(15,23,42,.05),0 10px 30px rgba(15,23,42,.07);--hero-a:rgba(67,56,202,.13);--hero-b:rgba(12,146,160,.12)}
-[data-theme=dark]{color-scheme:dark;--bg:#090e1b;--soft:#0e1527;--surface:#121b31;--text:#e8edf8;--muted:#9aa8c3;--border:#222e4c;--border-strong:#364572;--brand:#a5b4fc;--brand-2:#2dd4bf;--brand-soft:#232a5e;--on-brand:#090e1b;--ok:#4cd18a;--ok-bg:#0f2b1e;--warn:#f2c14e;--warn-bg:#2d2410;--bad:#ff8a80;--bad-bg:#341816;--code:#0d1426;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);--hero-a:rgba(140,154,255,.16);--hero-b:rgba(66,209,222,.1)}
+/* GovernSutra AI documentation site. Brand tokens: plum. Themes: auto, light, dark, mix. */
+:root,[data-theme=light],[data-theme=mix]{color-scheme:light;--bg:#FBF8FE;--soft:#F1EAF9;--surface:#fff;--text:#170F20;--muted:#5c4d6e;--border:#E4DAEE;--border-strong:#cbb8dc;--brand:#5B2C83;--brand-2:#8B4FC2;--brand-soft:#E4D0FA;--on-brand:#fff;--ok:#0b7a43;--ok-bg:#e2f6eb;--warn:#8a5a00;--warn-bg:#fff1d2;--bad:#b4231a;--bad-bg:#fde6e3;--code:#100A18;--shadow:none;--hero-a:rgba(91,44,131,.13);--hero-b:rgba(139,79,194,.12);--header-bg:transparent;--header-fg:inherit}
+[data-theme=dark]{color-scheme:dark;--bg:#100A18;--soft:#1B1226;--surface:#1B1226;--text:#F1EAF9;--muted:#C9A0F5;--border:#33264A;--border-strong:#4a3768;--brand:#C9A0F5;--brand-2:#E4D0FA;--brand-soft:#2a1b3d;--on-brand:#100A18;--ok:#4cd18a;--ok-bg:#0f2b1e;--warn:#f2c14e;--warn-bg:#2d2410;--bad:#ff8a80;--bad-bg:#341816;--code:#0A0610;--shadow:none;--hero-a:rgba(201,160,245,.16);--hero-b:rgba(228,208,250,.1);--header-bg:#100A18;--header-fg:#F1EAF9}
+[data-theme=mix]{--header-bg:#100A18;--header-fg:#F1EAF9}
+@media(prefers-color-scheme:dark){:root:not([data-theme]),:root[data-theme=auto]{color-scheme:dark;--bg:#100A18;--soft:#1B1226;--surface:#1B1226;--text:#F1EAF9;--muted:#C9A0F5;--border:#33264A;--border-strong:#4a3768;--brand:#C9A0F5;--brand-2:#E4D0FA;--brand-soft:#2a1b3d;--on-brand:#100A18;--header-bg:#100A18;--header-fg:#F1EAF9}}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s}
 a{color:var(--brand);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
@@ -9,9 +11,14 @@ img,svg{max-width:100%}code,pre,kbd{font-family:ui-monospace,SFMono-Regular,Menl
 .skip{position:absolute;left:-999px;top:8px;background:var(--surface);padding:8px 14px;border-radius:8px;z-index:100;border:1px solid var(--border)}.skip:focus{left:8px}
 .ic{flex:none}
 /* ---------- top bar ---------- */
-.nav{position:sticky;top:0;z-index:60;height:60px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.nav{position:sticky;top:0;z-index:60;height:60px;background:var(--header-bg,color-mix(in srgb,var(--bg) 88%,transparent));color:var(--header-fg,inherit);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
 .nav-in{max-width:1280px;margin:0 auto;height:100%;display:flex;align-items:center;gap:14px;padding:0 20px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--text);text-decoration:none;letter-spacing:-.015em;font-size:1.05rem}
+.brand-mark{width:28px;height:28px;display:block}
+.brand-mark-dark,.hero-logo .logo-dark{display:none}
+[data-theme=dark] .brand-mark-light,[data-theme=mix] .brand-mark-light,[data-theme=dark] .hero-logo .logo-light{display:none}
+[data-theme=dark] .brand-mark-dark,[data-theme=mix] .brand-mark-dark,[data-theme=dark] .hero-logo .logo-dark{display:inline}
+[data-theme=mix] .hero-logo .logo-light{display:inline}
 .brand small{font-weight:600;color:var(--muted);font-size:.72rem;border:1px solid var(--border);padding:1px 8px;border-radius:999px}
 .nav-links{display:flex;gap:2px;margin-left:14px}.nav-links a{padding:8px 12px;border-radius:9px;color:var(--muted);font-weight:600;font-size:.94rem;text-decoration:none}.nav-links a:hover,.nav-links a[aria-current=page]{background:var(--soft);color:var(--text)}
 .sp{flex:1}

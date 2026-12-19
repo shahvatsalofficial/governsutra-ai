@@ -13,7 +13,7 @@
 | Name search on GitHub/npm | npm checked; a search for confusingly similar names and trademarks is the maintainer's call and is **not** done |
 | Apache-2.0 license, NOTICE, third-party notices | done |
 | No local `.governsutra` workspaces or credentials in the package | `files` whitelist in `package.json`; `npm run pack:check`; CI secret scan |
-| Tests on Linux, macOS, Windows | CI matrix (see Actions tab) |
+| Tests on Ubuntu and Windows | CI matrix (see Actions tab). macOS is not a required check. |
 | SBOM | not needed: zero dependencies (`npm ls --all`) |
 | Provenance | `npm publish --provenance` from `release.yml` (trusted publishing) |
 | Signed release | planned (roadmap); SHA-256 sums for proof files only |

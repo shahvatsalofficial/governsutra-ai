@@ -2,6 +2,11 @@
 
 A roadmap item is **not** an implemented capability. Items move to done only with code, tests and evidence.
 
+## Done (0.3.0, tested)
+- [x] Workspace lock, atomic writes, audit checkpoint, `self-test`, `check`, backup/restore/migrate.
+- [x] Offline intel bundle, secret scan, local dashboard, read-only MCP server.
+- [x] Brand assets in `assets/brand/`; required CI on Ubuntu and Windows.
+
 ## Done (0.2.0, tested)
 - [x] AI system registry with ownership, purpose, model/tool/data declarations and human checkpoints.
 - [x] Ten rules with pass / fail / unknown / not-applicable / exception-approved; exceptions with human approver and expiry.
@@ -20,9 +25,9 @@ A roadmap item is **not** an implemented capability. Items move to done only wit
 - [ ] Prompt and configuration artifact references with change detection.
 
 ## Later
-- [ ] M3: accessible responsive dashboard, dependency graph, review tasks, export.
-- [ ] M4: SQLite/PostgreSQL adapter, SSO/OIDC, RBAC, tenant isolation, encryption, signed audit log, backups.
-- [ ] M5: read-only MCP server, CI adapters (GitHub, GitLab, Azure), model registry and data catalog connectors, host-version compatibility matrix.
+- [ ] M3: dependency graph, review tasks. Local offline dashboard shipped in 0.3.0.
+- [ ] M4: SQLite/PostgreSQL adapter, SSO/OIDC, RBAC, tenant isolation, encryption, signed audit log. Local backup/restore shipped in 0.3.0.
+- [ ] M5: CI adapters (GitHub, GitLab, Azure), model registry and data catalog connectors, host-version compatibility matrix. Read-only MCP server shipped in 0.3.0.
 - [ ] Framework mapping packs with versioned sources and qualified legal review.
 
 ## Will not be built

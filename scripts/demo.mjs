@@ -12,7 +12,7 @@ try {
   registerSystem(tmp, sample, 'demo-runner');
   const assessment = assessSystem(tmp, sample.id);
   const discovery = scanRepository(path.join(root, 'fixtures/sample-repo'));
-  const report = writeReport(tmp, sample.id, path.join(root, 'examples/reports/demo'));
+  const report = writeReport(tmp, sample.id, path.join(root, 'examples/reports/demo'), { force: true });
   const audit = verifyAudit(tmp);
   const tally = (s) => assessment.rules.filter((r) => r.status === s).length;
   console.log(JSON.stringify({ system: sample.id, risk: { score: assessment.risk.score, band: assessment.risk.band }, rules: { pass: tally('pass'), fail: tally('fail'), unknown: tally('unknown'), notApplicable: tally('not-applicable') }, decision: assessment.decision, repoCandidates: discovery.candidates.length, report: report.directory, auditValid: audit.valid }, null, 2));

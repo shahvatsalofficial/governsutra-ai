@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Vatsal Shah
 import fs from 'node:fs';
 import path from 'node:path';
 import { sha256, now, isInside, canonical } from './util.mjs';
@@ -40,13 +42,19 @@ function lineOf(text, needle) {
   return i < 0 ? undefined : text.slice(0, i).split('\n').length;
 }
 
-function scanPackageJson(file, found, notes) {
+function stripBom(text) { return String(text || '').replace(/^\uFEFF/, ''); }
+function parseJsonc(text) {
+  const stripped = stripBom(text).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  return JSON.parse(stripped);
+}
+
+function scanPackageJson(file, found, notes, source = 'package.json') {
   try {
-    const p = JSON.parse(file.text);
+    const p = JSON.parse(stripBom(file.text));
     for (const section of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
       for (const [name, version] of Object.entries(p[section] || {})) {
         const label = providerLabel(name);
-        if (label) found.push(candidate('sdk-dependency', label, version, 'package.json', 'high', { pointer: `/${section}/${name.replace(/~/g, '~0').replace(/\//g, '~1')}`, line: lineOf(file.text, `"${name}"`), sourceSha256: file.sha256, metadata: { packageName: name, declared: true } }));
+        if (label) found.push(candidate('sdk-dependency', label, version, source, 'high', { pointer: `/${section}/${name.replace(/~/g, '~0').replace(/\//g, '~1')}`, line: lineOf(file.text, `"${name}"`), sourceSha256: file.sha256, metadata: { packageName: name, declared: true } }));
       }
     }
   } catch { notes.push('package.json exists but could not be parsed'); }
@@ -84,7 +92,7 @@ export function parseTomlLock(file, source, found) {
 function scanPython(file, source, found) {
   const lines = file.text.split(/\r?\n/);
   for (const [name, label] of pyPackages) {
-    const idx = lines.findIndex((x) => new RegExp(`^\\s*"?${name.replace(/[-]/g, '[-_]')}(?:\\s|[=<>~!\\["]|$)`, 'i').test(x));
+    const idx = lines.findIndex((x) => new RegExp(`(?:^|["'\\s])${name.replace(/[-]/g, '[-_]')}(?:\\s|[=<>~!\\["'\\],]|$)`, 'i').test(x));
     if (idx < 0) continue;
     const m = lines[idx].match(/([=<>~!]{1,2})\s*([A-Za-z0-9.*+_-]+)/);
     found.push(candidate('python-dependency', label, m ? `${m[1]}${m[2]}` : 'declared', source, 'medium', { line: idx + 1, sourceSha256: file.sha256, metadata: { packageName: name } }));
@@ -93,7 +101,7 @@ function scanPython(file, source, found) {
 
 function scanMcp(file, source, found, notes) {
   try {
-    const cfg = JSON.parse(file.text);
+    const cfg = parseJsonc(file.text);
     const servers = cfg.mcpServers || cfg.servers || {};
     for (const [rawName, v] of Object.entries(servers)) {
       const name = /^[A-Za-z0-9._-]{1,80}$/.test(rawName) ? rawName : 'untrusted-server-name-redacted';
@@ -124,25 +132,122 @@ function scanWorkflows(base, found, notes) {
   return files;
 }
 
+const IGNORE_DIRS = new Set(['.git', 'node_modules', 'dist', 'build', 'vendor', '.governsutra', 'coverage', '__pycache__', '.venv', 'venv']);
+const MODEL_EXT = new Set(['.gguf', '.ggml', '.safetensors', '.onnx', '.pkl', '.pickle', '.pt', '.pth', '.bin', '.h5']);
+const SOURCE_EXT = new Set(['.py', '.js', '.mjs', '.cjs', '.ts', '.tsx', '.go', '.java', '.cs', '.rs']);
+const MAX_WALK_FILES = 4000;
+const MAX_WALK_DEPTH = 12;
+
+function walkRepo(base, notes) {
+  const out = [];
+  const skipped = [];
+  const visit = (dir, depth, rel) => {
+    if (out.length >= MAX_WALK_FILES || depth > MAX_WALK_DEPTH) return;
+    let ents;
+    try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { skipped.push(rel || '.'); return; }
+    for (const ent of ents) {
+      if (out.length >= MAX_WALK_FILES) break;
+      const childRel = rel ? `${rel}/${ent.name}` : ent.name;
+      if (ent.isSymbolicLink()) {
+        skipped.push(`${childRel} (symlink)`);
+        notes.push(`${childRel} skipped: not a regular non-symlink file`);
+        continue;
+      }
+      if (ent.isDirectory()) {
+        if (IGNORE_DIRS.has(ent.name)) { skipped.push(`${childRel}/ (ignored directory)`); continue; }
+        visit(path.join(dir, ent.name), depth + 1, childRel);
+      } else if (ent.isFile()) out.push(childRel.replace(/\\/g, '/'));
+    }
+  };
+  visit(base, 0, '');
+  if (out.length >= MAX_WALK_FILES) notes.push(`walk stopped at ${MAX_WALK_FILES} files`);
+  return { files: out, skipped };
+}
+
+function scanLockText(file, source, found) {
+  const names = ['openai', '@anthropic-ai/sdk', 'langchain', '@modelcontextprotocol/sdk', 'ollama'];
+  for (const name of names) {
+    if (file.text.includes(name)) {
+      const label = providerLabel(name) || name;
+      found.push(candidate('sdk-dependency-resolved', label, 'declared-in-lockfile', source, 'medium', { sourceSha256: file.sha256, metadata: { packageName: name } }));
+    }
+  }
+}
+
+function scanGoJavaDotnetRust(file, source, found) {
+  const text = file.text;
+  const hits = [
+    [/(?:^|[^A-Za-z0-9.-])github\.com\/sashabaranov\/go-openai|(?:^|[^A-Za-z0-9.-])github\.com\/openai\/openai-go/i, 'OpenAI Go client'],
+    [/(?:^|[^A-Za-z0-9.])com\.theokanning\.openai|(?:^|[^A-Za-z0-9.])com\.azure\.ai\.openai/i, 'OpenAI/Azure Java client'],
+    [/(?:^|[^A-Za-z0-9.])Azure\.AI\.OpenAI|(?:^|[^A-Za-z0-9.])OpenAI(?:$|[^A-Za-z0-9.])/i, '.NET AI client'],
+    [/(?:^|[^A-Za-z0-9-])async-openai|(?:^|[^A-Za-z0-9-])openai-api/i, 'OpenAI Rust client']
+  ];
+  for (const [re, label] of hits) if (re.test(text)) found.push(candidate('sdk-dependency', label, 'declared', source, 'medium', { sourceSha256: file.sha256 }));
+}
+
+function scanSourceImports(file, source, found) {
+  const re = /\b(?:import|from|require)\s*\(?\s*['"](openai|anthropic|@anthropic-ai\/sdk|langchain|@google\/generative-ai|ollama)['"]/g;
+  let m;
+  while ((m = re.exec(file.text))) {
+    found.push(candidate('source-import', m[1], 'imported', source, 'medium', { line: file.text.slice(0, m.index).split('\n').length, sourceSha256: file.sha256 }));
+  }
+}
+
+function scanModelFile(base, rel, found, notes) {
+  const ext = path.extname(rel).toLowerCase();
+  if (!MODEL_EXT.has(ext)) return;
+  const abs = path.join(base, rel);
+  let st;
+  try { st = fs.lstatSync(abs); } catch { return; }
+  if (!st.isFile() || st.isSymbolicLink()) return;
+  const executable = ext === '.pkl' || ext === '.pickle';
+  let digest = 'skipped-oversize';
+  if (st.size <= MAX_FILE_BYTES) {
+    let fd;
+    try {
+      fd = fs.openSync(abs, 'r');
+      const opened = fs.fstatSync(fd);
+      if (!opened.isFile() || opened.size > MAX_FILE_BYTES) return;
+      digest = sha256(fs.readFileSync(fd));
+    } catch { return; }
+    finally { if (fd !== undefined) fs.closeSync(fd); }
+  }
+  found.push(candidate('local-model-file', path.basename(rel), String(st.size), rel, 'high', {
+    metadata: { format: ext.slice(1), sizeBytes: st.size, sha256: digest, executesOnLoad: executable, note: executable ? 'Pickle formats can execute code when loaded. GovernSutra never loads model files.' : 'Model file observed; not loaded.' }
+  }));
+}
+
 export function scanRepository(repoRoot) {
   const base = path.resolve(repoRoot);
   if (!fs.existsSync(base) || !fs.statSync(base).isDirectory()) throw new Error('Repository root must be an existing directory');
   const found = [], notes = [], files = [], digests = {};
-  const take = (rel, fn) => { const f = readBounded(base, rel, notes); if (f) { files.push(rel); digests[rel] = f.sha256; fn(f); } };
-  take('package.json', (f) => scanPackageJson(f, found, notes));
-  take('package-lock.json', (f) => parsePackageLock(f, found, notes));
-  for (const file of ['requirements.txt', 'pyproject.toml']) take(file, (f) => scanPython(f, file, found));
-  for (const file of ['poetry.lock', 'uv.lock']) take(file, (f) => parseTomlLock(f, file, found));
-  for (const file of ['mcp.json', '.mcp.json', '.cursor/mcp.json', '.vscode/mcp.json']) take(file, (f) => scanMcp(f, file, found, notes));
+  const take = (rel, fn) => { const f = readBounded(base, rel, notes); if (f) { files.push(rel); digests[rel] = f.sha256; fn(f, rel); } };
+  const walked = walkRepo(base, notes);
+  const seen = new Set();
+  for (const rel of walked.files) {
+    const baseName = path.basename(rel);
+    const ext = path.extname(rel).toLowerCase();
+    if (baseName === 'package.json') take(rel, (f) => scanPackageJson(f, found, notes, rel));
+    else if (baseName === 'package-lock.json') take(rel, (f) => parsePackageLock(f, found, notes));
+    else if (['requirements.txt', 'requirements-dev.txt', 'pyproject.toml'].includes(baseName)) take(rel, (f) => scanPython(f, rel, found));
+    else if (['poetry.lock', 'uv.lock'].includes(baseName)) take(rel, (f) => parseTomlLock(f, rel, found));
+    else if (['pnpm-lock.yaml', 'yarn.lock'].includes(baseName)) take(rel, (f) => scanLockText(f, rel, found));
+    else if (['go.mod', 'pom.xml', 'Cargo.toml'].includes(baseName) || baseName.endsWith('.csproj')) take(rel, (f) => scanGoJavaDotnetRust(f, rel, found));
+    else if (['mcp.json', '.mcp.json'].includes(baseName) || rel.endsWith('.cursor/mcp.json') || rel.endsWith('.vscode/mcp.json') || rel.endsWith('.claude/mcp.json')) take(rel, (f) => scanMcp(f, rel, found, notes));
+    else if (SOURCE_EXT.has(ext)) take(rel, (f) => scanSourceImports(f, rel, found));
+    scanModelFile(base, rel, found, notes);
+    seen.add(rel);
+  }
   for (const f of scanWorkflows(base, found, notes)) files.push(f);
   const manifests = loadManifests(base);
   for (const m of manifests.manifests) { files.push(m.path); digests[m.path] = m.sha256; }
   notes.push(...manifests.notes);
   for (const file of ['.env', '.env.local', '.env.production', '.env.example']) if (fs.existsSync(path.join(base, file))) notes.push(`${file} exists; its contents were deliberately not read`);
+  const notScanned = [...walked.skipped.slice(0, 40), 'binary files other than listed model formats', 'git history (unless secrets --history)', '.env values'];
   return {
-    schemaVersion: '1.1.0', scanner: SCANNER_VERSION, scannedAt: now(), rootLabel: path.basename(base), scope: 'allowlisted project manifests only',
-    candidates: found, sourceFiles: files, sourceDigests: digests, manifests: manifests.manifests, notes,
-    limitations: ['Best-effort candidate discovery, not a complete AI inventory.', 'Does not inspect source-code semantics, runtime traffic, model registries or cloud accounts.', 'Does not read .env values, credentials, prompts or customer records.', 'Manifest symlinks and files larger than 2 MiB are skipped.', 'Candidates are observed facts only; owner confirmation is required before a candidate becomes an authoritative system record.']
+    schemaVersion: '1.2.0', scanner: SCANNER_VERSION, scannedAt: now(), rootLabel: path.basename(base), scope: 'walked repository with ignore rules; allowlisted manifests, lockfiles, MCP configs, source imports and local model files',
+    candidates: found, sourceFiles: files, sourceDigests: digests, manifests: manifests.manifests, notes, notScanned,
+    limitations: ['Best-effort candidate discovery, not a complete AI inventory.', 'Does not inspect runtime traffic, model registries or cloud accounts.', 'Does not read .env values, credentials, prompts or customer records.', 'Manifest symlinks and files larger than 2 MiB are skipped.', 'Candidates are observed facts only; owner confirmation is required before a candidate becomes an authoritative system record.', 'Local model files are hashed when small enough; they are never loaded or executed.']
   };
 }
 

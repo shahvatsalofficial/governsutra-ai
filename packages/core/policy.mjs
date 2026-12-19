@@ -1,4 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Vatsal Shah
+import { containsSecret } from './secrets.mjs';
+
 export const CONTROL_STATUSES = ['planned', 'implemented', 'evidence-attached', 'verified-by-named-reviewer', 'failed', 'unknown', 'not-applicable', 'exception-approved'];
+export const MAX_EXCEPTION_MS = 366 * 24 * 60 * 60 * 1000;
+export const BLOCK_RULES = new Set(['GOV-003', 'GOV-005', 'GOV-008']);
 export const RULE_STATUSES = ['pass', 'fail', 'unknown', 'not-applicable', 'exception-approved'];
 
 export const RULES = [
@@ -37,6 +43,8 @@ export function exceptionState(ex, at = Date.now()) {
   if (!a || !present(a.name) || a.type !== 'human') return 'invalid';
   if (!present(ex.rationale) || !present(ex.scope) || !present(ex.ruleId)) return 'invalid';
   if (!Number.isFinite(Date.parse(ex.expiresAt))) return 'invalid';
+  if (Date.parse(ex.expiresAt) - at > MAX_EXCEPTION_MS) return 'invalid';
+  if (BLOCK_RULES.has(ex.ruleId) && !(ex.secondApprover && present(ex.secondApprover.name) && ex.secondApprover.type === 'human' && ex.secondApprover.name !== a.name)) return 'invalid';
   return isPast(ex.expiresAt, at) ? 'expired' : 'active';
 }
 
@@ -51,26 +59,40 @@ export function evaluateRules(s, evidenceItems = [], at = Date.now()) {
   const evById = new Map(evidenceItems.map((e) => [e.id, e]));
 
   const named = present(s.owner) && present(s.riskOwner);
-  r('GOV-001', named ? 'pass' : 'fail', named ? 'Owner and risk owner are named (owner declaration, not verified).' : 'Owner or risk owner is missing.', 'Assign an accountable owner and a risk owner.');
-  const hasUse = present(s.intendedUse), hasProhibited = Array.isArray(s.prohibitedUses) && s.prohibitedUses.length > 0;
+  const sameOwner = named && s.owner.trim().toLowerCase() === s.riskOwner.trim().toLowerCase();
+  if (!named) r('GOV-001', 'fail', 'Owner or risk owner is missing.', 'Assign an accountable owner and a risk owner.');
+  else if (sameOwner && !present(s.ownerRiskOwnerSameReason)) r('GOV-001', 'fail', 'Owner and risk owner are the same person and no written reason is recorded.', 'Name a distinct risk owner or record ownerRiskOwnerSameReason.');
+  else r('GOV-001', 'pass', sameOwner ? 'Owner and risk owner are named; a written reason records why they are the same person.' : 'Owner and risk owner are named (owner declaration, not verified).', 'Assign an accountable owner and a risk owner.');
+  const hasUse = present(s.intendedUse);
+  const prohibited = Array.isArray(s.prohibitedUses) ? s.prohibitedUses.filter((u) => typeof u === 'string' && u.trim()) : [];
+  const hasProhibited = prohibited.length > 0;
   r('GOV-002', hasUse && hasProhibited ? 'pass' : 'fail', hasUse && hasProhibited ? 'Intended and prohibited uses are documented (owner declaration).' : 'Intended use or prohibited uses are missing.', 'Document intended and prohibited uses.');
-  r('GOV-003', 'pass', 'Engine design rule: output always requires human review and never states compliance.', null);
+  r('GOV-003', 'not-applicable', 'Design constraint, not a scored control: automated output never states legal compliance. This rule is excluded from pass counts.', null);
 
   const controls = Array.isArray(s.controls) ? s.controls : [];
+  const failedControls = controls.filter((c) => c.status === 'failed');
   const verified = controls.filter((c) => c.status === 'verified-by-named-reviewer');
-  const badVerified = verified.filter((c) => !c.evidenceIds?.length || !present(c.verifier) || c.evidenceIds.some((id) => !evById.has(id)));
-  if (!controls.length) r('GOV-004', 'unknown', 'No controls declared, so evidence provenance cannot be assessed.', 'Declare controls and attach scoped evidence.');
-  else if (badVerified.length) r('GOV-004', 'fail', `Controls marked verified without resolvable evidence or a named verifier: ${badVerified.map((c) => c.id || c.name).join(', ')}.`, 'Attach evidence references and name the verifier.');
+  const liveState = (id) => {
+    const e = evById.get(id);
+    if (!e) return 'missing';
+    if (e.state && e.state !== 'ok') return e.state;
+    if (e.expiresAt && isPast(e.expiresAt, at)) return 'expired';
+    return 'ok';
+  };
+  const badVerified = verified.filter((c) => !c.evidenceIds?.length || !present(c.verifier) || c.evidenceIds.some((id) => liveState(id) !== 'ok'));
+  if (failedControls.length) r('GOV-004', 'fail', `Control(s) marked failed: ${failedControls.map((c) => c.id || c.name).join(', ')}.`, 'Repair or retire failed controls.');
+  else if (!controls.length) r('GOV-004', 'unknown', 'No controls declared, so evidence provenance cannot be assessed.', 'Declare controls and attach scoped evidence.');
+  else if (badVerified.length) r('GOV-004', 'fail', `Controls marked verified without current evidence or a named verifier: ${badVerified.map((c) => c.id || c.name).join(', ')}.`, 'Attach evidence references and name the verifier.');
   else {
-    const stale = controls.flatMap((c) => (c.evidenceIds || []).map((id) => evById.get(id))).filter((e) => e && e.expiresAt && isPast(e.expiresAt, at));
-    if (stale.length) r('GOV-004', 'unknown', `${stale.length} evidence item(s) are past expiry and are treated as unknown.`, 'Refresh or replace expired evidence.');
+    const stale = controls.flatMap((c) => (c.evidenceIds || []).map((id) => evById.get(id))).filter((e) => e && ((e.expiresAt && isPast(e.expiresAt, at)) || (e.state && e.state !== 'ok')));
+    if (stale.length) r('GOV-004', 'unknown', `${stale.length} evidence item(s) are missing, changed, unsafe or past expiry and are treated as unknown.`, 'Refresh or replace expired evidence.');
     else if (!verified.length) r('GOV-004', 'unknown', 'No control is verified by a named reviewer; presence of a file is not verification.', 'Have a named reviewer verify controls.');
-    else r('GOV-004', 'pass', 'Verified controls resolve to hashed evidence and a named verifier.', null);
+    else r('GOV-004', 'pass', 'Verified controls resolve to current hashed evidence and a named verifier.', null);
   }
 
   const ds = Array.isArray(s.dataSources) ? s.dataSources : [];
   const raw = ds.filter((d) => d.rawDataAttached === true);
-  if (raw.length) r('GOV-005', 'fail', `Data source(s) flagged rawDataAttached: ${raw.map((d) => d.name).join(', ')}.`, 'Remove raw data; keep metadata and hashes only.');
+  if (containsSecret(s) || raw.length) r('GOV-005', 'fail', raw.length ? `Data source(s) flagged rawDataAttached: ${raw.map((d) => d.name).join(', ')}.` : 'A secret-like value is present in the record.', 'Remove raw data and secrets; keep metadata and hashes only.');
   else if (!ds.length) r('GOV-005', 'unknown', 'Data sources are not declared.', 'Record source categories, origins, sensitivity and retention.');
   else r('GOV-005', 'pass', 'Data sources declared as metadata with no raw data attached (owner declaration).', null);
 
@@ -93,7 +115,10 @@ export function evaluateRules(s, evidenceItems = [], at = Date.now()) {
   if (!tools.length) r('GOV-009', 'not-applicable', 'No tools declared.', null);
   else {
     const noPerm = tools.filter((t) => !Array.isArray(t.permissions) || !t.permissions.length);
-    r('GOV-009', noPerm.length ? 'fail' : 'pass', noPerm.length ? `Tool(s) without declared permissions: ${noPerm.map((t) => t.name).join(', ')}.` : 'Every tool lists its permission scopes (declared).', 'List least-privilege scopes for each tool.');
+    const wild = tools.filter((t) => Array.isArray(t.permissions) && t.permissions.some((p) => p === '*' || /^admin$/i.test(p) || /:\*$/.test(String(p))));
+    if (noPerm.length) r('GOV-009', 'fail', `Tool(s) without declared permissions: ${noPerm.map((t) => t.name).join(', ')}.`, 'List least-privilege scopes for each tool.');
+    else if (wild.length) r('GOV-009', 'fail', `Tool(s) declare wildcard or admin scopes: ${wild.map((t) => t.name).join(', ')}.`, 'Replace wildcard or admin scopes with least-privilege permissions.');
+    else r('GOV-009', 'pass', 'Every tool lists its permission scopes (declared).', null);
   }
 
   if (s.lifecycle !== 'active' && s.lifecycle !== 'in-review') r('GOV-010', 'not-applicable', `Lifecycle is ${s.lifecycle || 'unset'}; review date is advisory.`, null);

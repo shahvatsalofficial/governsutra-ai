@@ -32,7 +32,7 @@ Return scope, system IDs, findings, evidence references, risk assumptions, unkno
 **Commands (offline, no network):**
 - `governsutra doctor`
 - `governsutra assess --id ID`
-- `governsutra audit --out DIR`
+- `governsutra self-test --out DIR`
 
 **Rules touched:** GOV-001..GOV-010
 

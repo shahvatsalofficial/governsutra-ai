@@ -1,26 +1,26 @@
-$ governsutra doctor --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-aAxVP1
+$ governsutra doctor --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-vtaRlw
 {
-  "tool": "governsutra-ai 0.2.2",
+  "ok": true,
+  "tool": "governsutra-ai 0.3.0",
   "node": "v24.15.0",
-  "minimum": "v22",
-  "nodeSupported": true,
   "platform": "win32",
-  "workspace": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\govsut-proof-aAxVP1",
-  "workspaceExists": false,
-  "hostAdapters": [
-    "claude",
-    "cline",
-    "codex",
-    "continue",
-    "copilot",
-    "cursor",
-    "gemini",
-    "roo",
-    "windsurf"
+  "workspace": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\govsut-proof-vtaRlw",
+  "checks": [
+    {
+      "id": "node",
+      "ok": true,
+      "detail": "Node v24.15.0",
+      "fix": null
+    },
+    {
+      "id": "workspace",
+      "ok": true,
+      "detail": "no workspace (run governsutra init to create one)",
+      "fix": null
+    }
   ],
   "offlineCore": true,
-  "runtimeDependencies": 0,
-  "networkCalls": "none (serve binds 127.0.0.1 only)"
+  "runtimeDependencies": 0
 }
 
 [exit 0]

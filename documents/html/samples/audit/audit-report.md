@@ -1,10 +1,10 @@
-# GovernSutra AI — Independent Audit Report
+# GovernSutra AI — Self-test Report
 
 > **Decision:** `ASSURANCE_CHECKS_PASSED_HUMAN_REVIEW_REQUIRED` — ASSURANCE\_CHECKS\_PASSED\_HUMAN\_REVIEW\_REQUIRED means every executed check behaved as specified. It is never an approval, certification or compliance statement. Any failed check gives ASSURANCE\_CHECKS\_FAILED. Skipped checks are listed, not counted as passes.
 
-**Tool:** GovernSutra AI 0.2.2  
-**Integrity:** SHA-256 seal verified \(34ee5280bedb8662…\)  
-**Recorded:** 2026-11-24T19:21:44.944Z  
+**Tool:** GovernSutra AI 0.3.0  
+**Integrity:** SHA-256 seal verified \(3b24d37ab8475fbe…\)  
+**Recorded:** 2026-12-19T20:38:34.292Z  
 **Environment:** Node v24.15.0 · win32/x64  
 **Assurance checks:** 30 passed · 0 failed · 1 skipped of 31  
 **Inventory:** agents: 20 · skills: 26 · rules: 10 · workflows: 8 · hostAdapters: 9 · runtimeDependencies: 0  
@@ -40,7 +40,7 @@
 | A24 | Imported manifest never overwrites an existing system | skipped, not replaced | imported=0 skipped=1 | pass |
 | A25 | Lockfile yields the exact resolved version with a JSON pointer | version 4.2.1 + pointer | 4.2.1 /packages/node\_modules\~1openai | pass |
 | A26 | Model version change triggers re-review | model-change-review trigger | 1 change, triggers=model-change-review | pass |
-| A27 | Host adapter install refuses to overwrite without --force | refusal then success | Refusing to overwrite C:\\Users\\VATSAL\~1\\AppData\\Local\\Temp\\govsut-audit-ide-0hfTFs\\.cursor\\rules\\governsutra.mdc \(+71 more\); pass --force af | pass |
+| A27 | Host adapter install refuses to overwrite without --force | refusal then success | Refusing to overwrite C:\\Users\\VATSAL\~1\\AppData\\Local\\Temp\\govsut-audit-ide-sHa4Jb\\governsutra\\agents\\governsutra-audit-verifier.md \(+95 mor | pass |
 | A28 | Host name path traversal is refused | Unsupported host adapter | Unsupported host adapter. See docs/IDE\_COMPATIBILITY.md | pass |
 | A29 | Sealed report detects later edits | verifySeal false after edit | intact=true, afterEdit=false | pass |
 | A30 | Shipped inventory matches claims \(20 agents, 26 skills, 10 rules, 8 workflows\) | counts equal | agents=20 skills=26 rules=10 workflows=8 | pass |
@@ -50,7 +50,7 @@
 
 | Capability | Result |
 |---|---|
-| assess \(fixture AI-SYS-001\) | risk 42/100 \(moderate\); rules pass=9 fail=0 unknown=1 n/a=0; decision HUMAN\_REVIEW\_REQUIRED |
+| assess \(fixture AI-SYS-001\) | risk 42/100 \(moderate\); rules pass=8 fail=0 unknown=1 n/a=1; decision HUMAN\_REVIEW\_REQUIRED |
 | scan \(fixtures/sample-repo\) | 4 candidates from 4 allowlisted files; notes: 1 |
 | diff \(tool permission added\) | 1 change; triggers tool-permission-review |
 | audit chain \(fixture workspace\) | valid=true, events=1 |
@@ -80,6 +80,6 @@ _A SHA-256 seal detects change; it is not a signature and does not prove who pro
 _This is an internal engineering review aid. It is not legal advice, a regulatory classification, a compliance determination, a certification or proof of safety._
 
 ---
-GovernSutra AI 0.2.2 · Know the system. Trace the evidence. Keep humans accountable. · created by Vatsal Shah · Apache-2.0
+GovernSutra AI 0.3.0 · Know the system. Trace the evidence. Keep humans accountable. · created by Vatsal Shah · Apache-2.0
 
 _This is an internal engineering review aid. It is not legal advice, a regulatory classification, a compliance determination, a certification or proof of safety._

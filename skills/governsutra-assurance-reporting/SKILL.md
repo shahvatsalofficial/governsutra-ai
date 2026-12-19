@@ -26,7 +26,7 @@ A concise, machine-readable result with `scope`, `findings`, `evidence`, `unknow
 
 **Commands (offline, no network):**
 - `governsutra report --id ID --out DIR`
-- `governsutra audit --out DIR`
+- `governsutra self-test --out DIR`
 - `governsutra verify --report FILE`
 
 **Rules touched:** GOV-003

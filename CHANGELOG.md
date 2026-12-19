@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.3.0 — 2026-12-20
+
+### Added
+- Trust and correctness: workspace lock and atomic writes, audit checkpoint, per-system files, secret rejection, read-only commands that never create a workspace, `self-test` (alias `audit`), `check`, `doctor --repair`, `backup`, `restore`, `migrate`, `update`, `retire`, control/exception/review commands, `--dry-run`.
+- Discovery: walked repository scan, more ecosystems, source imports, local model files hashed and never loaded, `notScanned` list.
+- Offline intelligence bundle, secret scan (values never stored), stack/EOL, data-store, IaC, MCP, and CI checks, SARIF import/export, CycloneDX/SPDX AI-BOM.
+- Operator features: discover draft, affected, calendar/ICS, incidents, drill, evidence pack, CSV import/export, SaaS templates, portfolio, eval import, framework pack dates, read-only MCP, offline UI.
+- IDE install merges instruction files inside marked blocks, copies skills to host load paths, and supports uninstall.
+- Brand kit assets under `assets/brand/` and `docs/brand/`, README light/dark logo, Pages brand page, manifest and report logos.
+- CI: Windows and Ubuntu only, SHA-pinned Actions, CodeQL, Scorecard, dependency review, coverage gates.
+
+### Changed
+- Assessment reports are named `{id}-assessment.*` and refuse overwrite without `--force`.
+- `assess` exits 2 when any rule fails. Unknown CLI flags are rejected.
+- Exceptions last at most 366 days. GOV-003 is not-applicable and excluded from pass counts.
+- Local API uses timing-safe token compare, Host checks, and never creates a workspace.
+- After this release merges, `main` protection is updated to require pull requests and green CI. Force-push and deletion stay blocked.
+
+### Fixed
+- Truncating the tail of `audit.jsonl` is detected via checkpoint. `doctor --repair` refuses to rewrite the checkpoint from a truncated log.
+- Register ignores caller-supplied `createdAt`, `provenance` and `evidenceIds`, and rejects schema-unknown fields.
+- GOV-004 treats changed or expired evidence as not pass.
+- `scan` without a workspace no longer creates `.governsutra`.
+- Secret scan notes `.env` files and does not read them. Fingerprints are SHA-256 prefixes, not secret fragments.
+- `intel update` validates bundle schema and digest, uses HTTPS with a timeout, and rejects oversized bodies.
+- Dashboard and API reject non-loopback Host headers. MCP `list` returns summary fields only.
+- Backup and restore skip the lock file so a restore cannot leave the workspace locked.
+- Scan notes skipped symlink manifests. File reads use open, fstat and read so a path cannot change between check and use.
+- Intel update writes only known bundle fields. Docs path sanitizing replaces every `../`.
+
 ## 0.2.2 — 2026-11-25
 
 ### Changed

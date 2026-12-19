@@ -10,8 +10,9 @@ Useful details: affected version (`governsutra version`), OS and Node version, a
 
 | Version | Supported |
 |---|---|
-| 0.2.x | Yes |
-| 0.1.x | No (upgrade; 0.2.0 fixes Windows path handling and adds bounded parsing) |
+| 0.3.x | Yes |
+| 0.2.x | Security fixes only until 0.3.0 is widely installed |
+| 0.1.x | No (upgrade) |
 
 ## Scope and design
 

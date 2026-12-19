@@ -25,7 +25,7 @@ No network, telemetry, account or API key. Data kept: system metadata you enter,
 - The scanner cannot recognise every secret or every AI usage; it reads declared manifests only.
 - Owner declarations can be wrong. Rules check structure and evidence, not truth.
 - No encryption at rest, RBAC or multi-user isolation. Do not expose `serve` beyond loopback.
-- Windows lacks unprivileged symlinks, so two symlink checks may be skipped there; Linux and macOS CI run them.
+- Windows lacks unprivileged symlinks, so two symlink checks may be skipped there; Ubuntu CI runs them.
 
 ## Reporting a vulnerability
 Private GitHub security advisory. See `SECURITY.md`.
