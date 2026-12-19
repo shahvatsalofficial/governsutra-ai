@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { sha256, now, isInside, canonical } from './util.mjs';
+import { sha256, now, isInside, canonical, openRegularFile } from './util.mjs';
 import { validateSystem, computeRisk, completeness } from './model.mjs';
 import { RULES, evaluateRules, CONTROL_STATUSES } from './policy.mjs';
 import { scanRepository, loadManifests } from './scan.mjs';
@@ -337,8 +337,10 @@ export function addEvidence(root, { systemId, file, kind = 'general', actor = 'l
   if (st.isSymbolicLink()) throw new Error('Symbolic links are not accepted as evidence');
   if (!st.isFile()) throw new Error('Evidence file not found or not a regular file');
   if (!isInside(fs.realpathSync(base), fs.realpathSync(abs))) throw new Error('Evidence symlink resolves outside the workspace');
-  if (st.size > 2 * 1024 * 1024) throw new Error('Evidence file exceeds 2 MiB limit');
-  const bytes = fs.readFileSync(abs);
+  const opened = openRegularFile(abs, 2 * 1024 * 1024);
+  if (!opened) throw new Error('Evidence file not found or not a regular file');
+  if (opened.oversize) throw new Error('Evidence file exceeds 2 MiB limit');
+  const bytes = opened.buf;
   const text = bytes.toString('utf8');
   if (findSecrets(text).length) throw new Error('Evidence file contains a secret-like value; refusing to attach. The matched value is not shown.');
   return withLock(root, () => {
@@ -371,7 +373,11 @@ export function verifyEvidence(root, systemId, at = Date.now()) {
     let state = 'ok';
     try {
       if (!isInside(base, abs) || fs.lstatSync(abs).isSymbolicLink()) state = 'unsafe-path';
-      else if (sha256(fs.readFileSync(abs)) !== e.sha256) state = 'digest-changed';
+      else {
+        const opened = openRegularFile(abs, 2 * 1024 * 1024);
+        if (!opened || opened.oversize) state = 'unsafe-path';
+        else if (sha256(opened.buf) !== e.sha256) state = 'digest-changed';
+      }
     } catch { state = 'missing'; }
     if (state === 'ok' && e.expiresAt && Date.parse(e.expiresAt) < at) state = 'expired';
     return { id: e.id, systemId: e.systemId, relativePath: e.relativePath, state };

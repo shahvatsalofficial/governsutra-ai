@@ -3,6 +3,10 @@
 ## Unreleased
 
 ### Fixed
+- File reads for scan, evidence and model hashes use an opened descriptor after `fstat`.
+- Intel update writes only reconstructed string and boolean fields.
+- Docs slug sanitizing strips tags until none remain. Version tests escape dots in regular expressions.
+- Release workflow keeps top-level `contents: read` and grants write only to the publish job.
 - Release CI gate waits while required checks are still running, instead of treating an unfinished check as a failure.
 - Documentation footer reports recorded passing tests as `pass/total`, matching `docs/proof`.
 - Operations notes list `docs:check` and `brand:check`, and record that trusted publishing is already in use.

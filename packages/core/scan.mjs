@@ -2,7 +2,7 @@
 // Copyright 2026 Vatsal Shah
 import fs from 'node:fs';
 import path from 'node:path';
-import { sha256, now, isInside, canonical } from './util.mjs';
+import { sha256, now, isInside, canonical, openRegularFile } from './util.mjs';
 import { validateSystem } from './model.mjs';
 import { SCANNER_VERSION } from './version.mjs';
 
@@ -28,13 +28,17 @@ function candidate(type, name, version, source, confidence, extra = {}) {
 // Reads one allowlisted file under size, symlink and containment limits. Returns {text, sha256} or null.
 function readBounded(base, rel, notes, maxBytes = MAX_FILE_BYTES) {
   const p = path.join(base, rel);
-  let st;
-  try { st = fs.lstatSync(p); } catch { return null; }
-  if (st.isSymbolicLink() || !st.isFile()) { notes.push(`${rel} skipped: not a regular non-symlink file`); return null; }
+  const opened = openRegularFile(p, maxBytes);
+  if (!opened) {
+    try {
+      const st = fs.lstatSync(p);
+      notes.push(st.isSymbolicLink() || !st.isFile() ? `${rel} skipped: not a regular non-symlink file` : `${rel} skipped: unreadable`);
+    } catch { return null; }
+    return null;
+  }
+  if (opened.oversize) { notes.push(`${rel} skipped: exceeds ${maxBytes} byte limit`); return null; }
   if (!isInside(fs.realpathSync(base), fs.realpathSync(p))) { notes.push(`${rel} skipped: resolves outside repository root`); return null; }
-  if (st.size > maxBytes) { notes.push(`${rel} skipped: exceeds ${maxBytes} byte limit`); return null; }
-  const buf = fs.readFileSync(p);
-  return { text: buf.toString('utf8'), sha256: sha256(buf) };
+  return { text: opened.buf.toString('utf8'), sha256: sha256(opened.buf) };
 }
 
 function lineOf(text, needle) {
@@ -197,23 +201,12 @@ function scanModelFile(base, rel, found, notes) {
   const ext = path.extname(rel).toLowerCase();
   if (!MODEL_EXT.has(ext)) return;
   const abs = path.join(base, rel);
-  let st;
-  try { st = fs.lstatSync(abs); } catch { return; }
-  if (!st.isFile() || st.isSymbolicLink()) return;
+  const opened = openRegularFile(abs, MAX_FILE_BYTES);
+  if (!opened) return;
   const executable = ext === '.pkl' || ext === '.pickle';
-  let digest = 'skipped-oversize';
-  if (st.size <= MAX_FILE_BYTES) {
-    let fd;
-    try {
-      fd = fs.openSync(abs, 'r');
-      const opened = fs.fstatSync(fd);
-      if (!opened.isFile() || opened.size > MAX_FILE_BYTES) return;
-      digest = sha256(fs.readFileSync(fd));
-    } catch { return; }
-    finally { if (fd !== undefined) fs.closeSync(fd); }
-  }
-  found.push(candidate('local-model-file', path.basename(rel), String(st.size), rel, 'high', {
-    metadata: { format: ext.slice(1), sizeBytes: st.size, sha256: digest, executesOnLoad: executable, note: executable ? 'Pickle formats can execute code when loaded. GovernSutra never loads model files.' : 'Model file observed; not loaded.' }
+  const digest = opened.oversize ? 'skipped-oversize' : sha256(opened.buf);
+  found.push(candidate('local-model-file', path.basename(rel), String(opened.size), rel, 'high', {
+    metadata: { format: ext.slice(1), sizeBytes: opened.size, sha256: digest, executesOnLoad: executable, note: executable ? 'Pickle formats can execute code when loaded. GovernSutra never loads model files.' : 'Model file observed; not loaded.' }
   }));
 }
 

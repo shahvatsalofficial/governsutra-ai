@@ -30,8 +30,8 @@ test('version is consistent across package.json, code and plugin manifest', () =
   assert.equal(pkg.private, false);
   assert.equal(pkg.name, 'governsutra-ai');
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, '.claude-plugin/plugin.json'), 'utf8')).version, VERSION);
-  assert.match(fs.readFileSync(path.join(root, 'CITATION.cff'), 'utf8'), new RegExp('version: ' + VERSION.replaceAll('.', '\.')));
-  assert.match(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'), new RegExp('## ' + VERSION.replaceAll('.', '\.')));
+  assert.match(fs.readFileSync(path.join(root, 'CITATION.cff'), 'utf8'), new RegExp('version: ' + VERSION.replaceAll('.', '\\.')));
+  assert.match(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'), new RegExp('## ' + VERSION.replaceAll('.', '\\.')));
 });
 
 test('every rule returns pass, fail, unknown or not-applicable with a reason', () => {

@@ -82,15 +82,24 @@ export async function updateIntel(root, { url, dryRun = false } = {}) {
   const text = await res.text();
   if (text.length > 8 * 1024 * 1024) throw new Error('intel bundle exceeds 8 MiB');
   const parsed = assertIntelBundle(JSON.parse(text));
+  const asText = (v, max = 200) => String(v ?? '').slice(0, max);
   const data = {
-    schema: parsed.schema,
-    generatedAt: parsed.generatedAt,
-    advisories: parsed.advisories,
-    eol: parsed.eol,
-    modelRetirements: parsed.modelRetirements,
-    sources: parsed.sources,
-    sha256: parsed.sha256
+    schema: 'governsutra.intel.v1',
+    generatedAt: asText(parsed.generatedAt, 40),
+    advisories: parsed.advisories.map((a) => ({
+      id: asText(a?.id, 80), package: asText(a?.package, 120), version: asText(a?.version, 80),
+      severity: asText(a?.severity, 20), kev: Boolean(a?.kev), malicious: Boolean(a?.malicious), source: asText(a?.source, 80)
+    })),
+    eol: Array.isArray(parsed.eol) ? parsed.eol.map((e) => ({ product: asText(e?.product, 80), cycle: asText(e?.cycle, 40), eol: asText(e?.eol, 40) })) : [],
+    modelRetirements: Array.isArray(parsed.modelRetirements) ? parsed.modelRetirements.map((e) => ({ provider: asText(e?.provider, 80), name: asText(e?.name, 80), version: asText(e?.version, 40), retiresAt: asText(e?.retiresAt, 40) })) : [],
+    sources: Array.isArray(parsed.sources) ? parsed.sources.map((s) => (typeof s === 'string' ? asText(s, 120) : { name: asText(s?.name, 80), license: asText(s?.license, 80), url: asText(s?.url, 200) })) : [],
+    sha256: ''
   };
+  if (parsed.sha256) {
+    const body = { ...data };
+    delete body.sha256;
+    data.sha256 = sha256(Buffer.from(canonical(body)));
+  }
   if (dryRun) return { dryRun: true, generatedAt: data.generatedAt, advisories: (data.advisories || []).length };
   const dir = workspacePath(root, 'intel');
   fs.mkdirSync(dir, { recursive: true });
