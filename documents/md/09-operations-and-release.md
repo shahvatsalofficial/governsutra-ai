@@ -10,22 +10,24 @@
 | `npm run coverage` | Statement coverage ≥ 90% and branch coverage ≥ 80% |
 | `npm run proof` | Regenerates `docs/proof/` (TAP log, fuzz, CLI transcripts, sealed sample audit, SHA256SUMS) |
 | `npm run docs:build` | Rebuilds `documents/html` from `documents/md` and the proof files |
+| `npm run docs:check` | Checks internal documentation links and anchors |
+| `npm run brand:check` | Checks README, Pages and required brand files |
 | `npm run pack:check` | `npm pack --dry-run` |
 
 ## Continuous integration
 
 <!--@@diagram:ci@@-->
-`.github/workflows/ci.yml`: tests, doctor, demo and self-test on Ubuntu (Node 22, 24) and Windows (22, 24); coverage gates; an npm-pack smoke test through the bin shim; a committed-secret scan. macOS is not a required check. `codeql.yml`, `scorecard.yml` and `dependency-review.yml` add security analysis. Actions are pinned to commit SHAs. `pages.yml` publishes `documents/html` and brand assets to GitHub Pages. `release.yml` waits for green CI, then publishes to npm on a `vX.Y.Z` tag.
+`.github/workflows/ci.yml`: tests, doctor, demo and self-test on Ubuntu (Node 22, 24) and Windows (22, 24); coverage gates; an npm-pack smoke test through the bin shim; a committed-secret scan; documentation links and brand files. macOS is not a required check. `codeql.yml`, `scorecard.yml` and `dependency-review.yml` add security analysis. Actions are pinned to commit SHAs. `pages.yml` publishes `documents/html` and brand assets to GitHub Pages. `release.yml` waits for green CI, then publishes to npm on a `vX.Y.Z` tag.
 
 ## Release checklist
-1. `npm test`, `npm run coverage`, `npm run proof`, `npm run audit`, `npm run docs:build` all green; commit the regenerated files.
+1. `npm test`, `npm run coverage`, `npm run proof`, `npm run audit`, `npm run docs:build`, `npm run docs:check`, `npm run brand:check` all green; commit the regenerated files.
 2. Version agrees in `package.json`, `core/version.mjs`, `.claude-plugin/plugin.json`, `CITATION.cff`, `CHANGELOG.md` (a test enforces this).
 3. `npm pack --dry-run`: only intended files, no secrets.
 4. Tag `vX.Y.Z`, push, create a GitHub release with notes.
 5. `release.yml` verifies the tag matches the version, skips if already on npm, then `npm publish --provenance --access public` using npm trusted publishing (OIDC) so no token is stored in the repository.
 6. Fresh-install check: `npx governsutra-ai@X.Y.Z doctor` and `self-test`.
 
-First publish of a brand-new npm package cannot use trusted publishing yet (the package does not exist to configure). The maintainer publishes once with `npm publish --access public` (2FA), then links the GitHub repository and `release.yml` as the trusted publisher.
+The first npm publish of this package was done by the maintainer. Later releases, including 0.3.0, use trusted publishing from `release.yml`. The release gate waits while required checks are still running. It fails only when a required check has completed without success.
 
 ## Maintenance
 Pin every GitHub Action to a full commit SHA. Review every new dependency before adding (the project has none). `main` requires a pull request and green required checks.

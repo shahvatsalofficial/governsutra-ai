@@ -21,3 +21,5 @@
 
 ## First publish
 A new npm package must be published once by the maintainer (`npm publish --access public`, with 2FA). Afterwards link `shahvatsalofficial/governsutra-ai` and `release.yml` as the trusted publisher in the npm package settings so later releases need no token.
+
+That first publish is done. Release 0.3.0 published with trusted publishing and provenance.
