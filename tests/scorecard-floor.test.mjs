@@ -125,11 +125,26 @@ test('Scorecard workflow pins, floor command, and no unpinned npm install', () =
     'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
     'ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5',
     'github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c',
+    'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9',
+    'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333',
     'node scripts/scorecard-floor.mjs results.json',
     'results_format: sarif',
     'results_format: json',
+    'fail_on_publish_error:',
+    'secrets.SCORECARD_TOKEN || github.token',
   ]) {
     assert.ok(scorecard.includes(pin), `scorecard workflow missing ${pin}`);
+  }
+  const analysis = scorecard.split('  floor:')[0];
+  assert.equal(analysis.includes('actions/setup-node'), false, 'publishing job must not use setup-node');
+  assert.equal(/\n\s+run:/.test(analysis), false, 'publishing job must not use run steps');
+  assert.match(scorecard, /  floor:/);
+  const sign = fs.readFileSync(path.join(root, '.github/workflows/sign-releases.yml'), 'utf8');
+  const release = fs.readFileSync(path.join(root, '.github/workflows/release.yml'), 'utf8');
+  for (const text of [sign, release]) {
+    assert.match(text, /actions\/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8/);
+    assert.match(text, /\.intoto\.jsonl/);
+    assert.match(text, /scripts\/write-intoto\.mjs/);
   }
   for (const file of ['ci.yml', 'release.yml', 'scorecard.yml', 'cflite.yml', 'sign-releases.yml']) {
     const text = fs.readFileSync(path.join(root, '.github/workflows', file), 'utf8');

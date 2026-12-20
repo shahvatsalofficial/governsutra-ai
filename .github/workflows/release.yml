@@ -14,6 +14,7 @@ jobs:
       contents: write
       checks: read
       id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,4 +74,19 @@ jobs:
           TGZ=$(ls governsutra-ai-*.tgz)
           sha256sum "$TGZ" > "${TGZ}.sha256"
           cosign sign-blob --yes --bundle "${TGZ}.sigstore.json" "$TGZ"
-          gh release upload "${GITHUB_REF_NAME}" "$TGZ" "${TGZ}.sha256" "${TGZ}.sigstore.json" --clobber
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          subject-path: governsutra-ai-*.tgz
+      - name: Attach signed tarball and provenance
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TGZ=$(ls governsutra-ai-*.tgz)
+          digest=$(sha256sum "$TGZ" | awk '{print $1}')
+          gh api "repos/${GITHUB_REPOSITORY}/attestations/sha256:${digest}" --jq '.attestations[0].bundle' > bundle.sigstore.json
+          node scripts/write-intoto.mjs bundle.sigstore.json "${TGZ}.intoto.jsonl"
+          rm bundle.sigstore.json
+          gh release upload "${GITHUB_REF_NAME}" "$TGZ" "${TGZ}.sha256" "${TGZ}.sigstore.json" "${TGZ}.intoto.jsonl" --clobber

@@ -1,4 +1,4 @@
-$ governsutra import-manifests --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-HZVhNd --repo E:\Ai-Agents\GovernSutra-AI\fixtures\sample-repo
+$ governsutra import-manifests --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-3JvJ55 --repo E:\Ai-Agents\GovernSutra-AI\fixtures\sample-repo
 {
   "imported": [
     {

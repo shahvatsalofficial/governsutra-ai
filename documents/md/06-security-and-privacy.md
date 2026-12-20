@@ -15,7 +15,7 @@
 | API abuse | Loopback only, bearer token, GET only, no CORS, rate limit | A19, A20 |
 | Adapter overwrite and host traversal | Plan-then-copy, `--force`, strict host regex | A27, A28 |
 | False confidence | Unknown is not pass; decisions always need a human | A10-A15, A17, A18 |
-| Supply chain | Zero runtime dependencies; SHA-pinned CI actions; npm provenance; Scorecard floor; Cosign-signed GitHub release tarball | `npm ls`, `docs/scorecard.md` |
+| Supply chain | Zero runtime dependencies; SHA-pinned CI actions; npm provenance; Scorecard floor; Cosign-signed GitHub release tarball and SLSA provenance file | `npm ls`, `docs/scorecard.md` |
 
 ## Privacy
 Core commands make no network call, and the tool has no telemetry, account or API key. Optional `intel update --url` is the only fetch. It accepts HTTPS only, caps the body at 8 MiB, checks the intel schema, rebuilds known fields, and writes a local cache through `isolateIntelCache`. That cache stays untrusted input for later matching.

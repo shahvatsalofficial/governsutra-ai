@@ -2,7 +2,7 @@
 
 [OpenSSF Scorecard](https://scorecard.dev/) grades this repository's own supply-chain habits. It does not grade a folder scanned with `governsutra scan`. The CLI stays offline. It does not call Scorecard.
 
-The [workflow](../.github/workflows/scorecard.yml) runs on every push to `main`, on branch-protection changes, and weekly. It uploads SARIF to code scanning. The README badge reads the live public result.
+The [workflow](../.github/workflows/scorecard.yml) runs on every push to `main`, on branch-protection changes, and weekly. The analysis job publishes to the Scorecard API. That job may use only the actions Scorecard allows. The floor check runs in a second job. SARIF goes to code scanning. The README badge reads the live public result.
 
 ## Floor
 
@@ -19,7 +19,7 @@ The required test job locks every number in the floor file, so a commit that low
 | Check | Floor | Why |
 |---|---|---|
 | Binary-Artifacts, CI-Tests, Dangerous-Workflow, Dependency-Update-Tool, Fuzzing, License, Packaging, Pinned-Dependencies, SAST, Security-Policy, Token-Permissions, Vulnerabilities | 10 | Passing on this scan |
-| Signed-Releases | 8 | The last four GitHub releases have a Cosign `.sigstore.json` asset. Provenance is still missing, so the check is not 10 |
+| Signed-Releases | 8 | The last four GitHub releases have a Cosign `.sigstore.json` asset. Provenance files are being attached. The floor stays 8 until a later public result is 10 |
 | CII-Best-Practices | 0 | No bestpractices.dev badge. Gold is not claimed |
 | Code-Review | 0 | The probe counted 0/11 approved changesets |
 | Contributors | 0 | Scorecard sees no separate organizations |
