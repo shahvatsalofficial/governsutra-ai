@@ -70,16 +70,15 @@ jobs:
           node-version: '24'
       - name: Pack
         run: npm pack --silent
-      - name: Install tarball in an empty project and run the CLI through the npm bin shim
+      - name: Extract tarball and run the CLI from the packed files
         run: |
-          mkdir smoke && cd smoke && npm init -y >/dev/null
-          npm install ../governsutra-ai-*.tgz
-          npx governsutra --version
-          npx governsutra doctor >/dev/null
-          npx governsutra self-test --out out --quiet
-          test -f out/audit-report.html && test -f out/audit-report.md && test -f out/audit-report.json
-          npx governsutra verify --report out/audit-report.json
-          npx governsutra install-ide --host claude --target ./proj >/dev/null
+          mkdir smoke && tar -xzf governsutra-ai-*.tgz -C smoke
+          node smoke/package/packages/cli/index.mjs --version
+          node smoke/package/packages/cli/index.mjs doctor >/dev/null
+          node smoke/package/packages/cli/index.mjs self-test --out smoke/out --quiet
+          test -f smoke/out/audit-report.html && test -f smoke/out/audit-report.md && test -f smoke/out/audit-report.json
+          node smoke/package/packages/cli/index.mjs verify --report smoke/out/audit-report.json
+          node smoke/package/packages/cli/index.mjs install-ide --host claude --target ./proj >/dev/null
           test -f ./proj/.claude/agents/governsutra-prime.md
           test -f ./proj/governsutra/skills/governsutra-prime/SKILL.md
   secrets-scan:

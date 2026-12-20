@@ -2,7 +2,15 @@
 
 ## Unreleased
 
+### Added
+- OpenSSF Scorecard floor: `docs/scorecard-floor.json` records the 2026-12-20 public result of 6.5. CI fails if the overall score or any named check drops. A higher score passes and must be written back into the floor. Never lower a number to make CI green.
+- ClusterFuzzLite JavaScript target for `validateSystem`, `evaluateRules` and `computeRisk`. The Jazzer.js install uses a committed lockfile.
+- GitHub release tarballs are packed, checksummed and signed with Cosign keyless OIDC. `sign-releases.yml` can attach the same assets to existing tags without republishing npm.
+- Recorded proof counts: 125 tests, 124 passed, 1 skipped on this Windows host.
+
 ### Fixed
+- CI pack smoke test extracts the tarball and runs the CLI with `node`, so the workflow no longer uses an unpinned `npm install`.
+- Release workflow uses the Node 24 npm that already supports trusted publishing, and refuses npm older than 11.6.2.
 - File reads for scan, evidence and model hashes use an opened descriptor after `fstat`.
 - Intel update writes only reconstructed string and boolean fields, as a local JSON cache rather than the HTTP body.
 - Intel cache writes go through `isolateIntelCache`, which copies JSON primitives into new objects and drops prototype keys. That local copy is what CodeQL sees at the file write.

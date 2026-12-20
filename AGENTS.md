@@ -22,6 +22,7 @@ Use `governsutra self-test` for the tool's own assurance report. Use `governsutr
 3. Open one pull request. Wait for green CI on Ubuntu and Windows.
 4. Merge. Tag `vX.Y.Z` matching `package.json`. `release.yml` publishes to npm only after CI is green.
 5. Do not claim legal compliance, certification, or OpenSSF Gold without current evidence.
+6. Scorecard floor is `docs/scorecard-floor.json`. Never lower `minScore` or any check. When a later public result is higher, raise the floor in the same follow-up. Equal passes. Higher passes.
 
 Cursor, Claude Code and Antigravity follow this file plus `CLAUDE.md` / `GEMINI.md`.
 

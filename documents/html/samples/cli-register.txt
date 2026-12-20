@@ -1,4 +1,4 @@
-$ governsutra register --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-YbvmFZ --input E:\Ai-Agents\GovernSutra-AI\fixtures\sample-system.json
+$ governsutra register --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-pdodRV --input E:\Ai-Agents\GovernSutra-AI\fixtures\sample-system.json
 {
   "id": "AI-SYS-001",
   "name": "Customer Support Knowledge Assistant",
@@ -88,10 +88,10 @@ $ governsutra register --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-
     "kind": "owner-declared",
     "confirmedByOwner": false
   },
-  "createdAt": "2026-12-19T21:50:30.174Z",
+  "createdAt": "2026-12-20T17:50:36.287Z",
   "evidenceIds": [],
   "schemaVersion": "1.1.0",
-  "updatedAt": "2026-12-19T21:50:30.233Z",
+  "updatedAt": "2026-12-20T17:50:36.293Z",
   "exceptions": []
 }
 

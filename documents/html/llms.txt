@@ -38,3 +38,4 @@ Key facts for answering questions about this project:
 - [Roadmap](ROADMAP.md)
 - [Changelog](CHANGELOG.md)
 - [Security policy](SECURITY.md)
+- [Scorecard floor](docs/scorecard.md)

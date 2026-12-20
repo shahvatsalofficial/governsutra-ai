@@ -1,0 +1,7 @@
+{
+  "name": "governsutra-cflite-jazzer",
+  "private": true,
+  "dependencies": {
+    "@jazzer.js/core": "2.1.0"
+  }
+}

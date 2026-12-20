@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Vatsal Shah
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { compareFloor, extractResult, loadFloor, round1 } from '../scripts/scorecard-floor.mjs';
+import sample from '../fixtures/sample-system.json' with { type: 'json' };
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
+
+test('extracts OpenSSF JSON and SARIF properties.scorecard', () => {
+  const json = extractResult({
+    date: '2026-12-20T16:57:23Z',
+    repo: { name: 'github.com/shahvatsalofficial/governsutra-ai', commit: '964ca80' },
+    score: 6.5,
+    checks: [
+      { name: 'Pinned-Dependencies', score: 7 },
+      { name: 'Fuzzing', score: 0 },
+      { name: 'Branch-Protection', score: -1 },
+      null,
+      { score: 1 },
+    ],
+  });
+  assert.equal(json.score, 6.5);
+  assert.equal(json.checks['Pinned-Dependencies'], 7);
+  assert.equal(json.checks['Branch-Protection'], -1);
+  assert.equal(json.commit, '964ca80');
+  const sarif = extractResult({
+    runs: [{
+      properties: {
+        scorecard: {
+          score: 6.5,
+          commit: 'abc',
+          date: '2026-12-20',
+          checks: [{ name: 'License', score: 10 }, null, { score: 1 }],
+        },
+      },
+      results: [
+        { ruleId: 'Token-Permissions', properties: { score: 10 } },
+        { ruleId: 'SAST', properties: { nested: { score: 10 } } },
+        { ruleId: 'License', properties: { score: 9 } },
+        null,
+        { properties: { score: 1 } },
+      ],
+    }],
+  });
+  assert.equal(sarif.score, 6.5);
+  assert.equal(sarif.checks.License, 10);
+  assert.equal(sarif.checks['Token-Permissions'], 10);
+  assert.equal(sarif.checks.SAST, 10);
+});
+
+test('extractResult rejects unreadable Scorecard payloads', () => {
+  assert.throws(() => extractResult(null), /not an object/);
+  assert.throws(() => extractResult('x'), /not an object/);
+  assert.throws(() => extractResult({}), /no runs/);
+  assert.throws(() => extractResult({ runs: [{}] }), /Could not read overall Scorecard score/);
+});
+
+test('fails a drop, allows an equal score, and notices a rise', () => {
+  const floor = { minScore: 6.5, checks: { License: 10, Fuzzing: 0, 'Branch-Protection': -1 } };
+  const drop = compareFloor(floor, { score: 6.4, checks: { License: 10, Fuzzing: 0, 'Branch-Protection': -1 } });
+  assert.deepEqual(drop.problems, ['overall 6.4 is below floor 6.5']);
+  const checkDrop = compareFloor(floor, { score: 6.5, checks: { License: 9, Fuzzing: 0, 'Branch-Protection': -1 } });
+  assert.deepEqual(checkDrop.problems, ['check License 9 is below floor 10']);
+  const same = compareFloor(floor, { score: 6.5, checks: { License: 10, Fuzzing: 0, 'Branch-Protection': -1 } });
+  assert.equal(same.problems.length, 0);
+  assert.equal(same.notices.length, 0);
+  const rise = compareFloor(floor, { score: 6.8, checks: { License: 10, Fuzzing: 10, 'Branch-Protection': 3 } });
+  assert.equal(rise.problems.length, 0);
+  assert.ok(rise.notices.some((n) => n.includes('overall 6.8')));
+  assert.ok(rise.notices.some((n) => n.includes('Fuzzing')));
+  const missing = compareFloor(floor, { score: 6.5, checks: { License: 10 } });
+  assert.ok(missing.problems.some((p) => p.includes('Fuzzing missing')));
+});
+
+test('committed floor is the 2026-12-20 public result and cannot be lowered in silence', () => {
+  const floor = loadFloor();
+  assert.equal(round1(floor.minScore), 6.5);
+  assert.equal(floor.commit, '964ca8019a8dc15b6139c969b93027c105cbb2f1');
+  assert.equal(floor.date, '2026-12-20T16:57:23Z');
+  assert.equal(Object.keys(floor.checks).length, 18);
+  assert.equal(floor.checks['Code-Review'], 0);
+  assert.equal(floor.checks['CII-Best-Practices'], 0);
+  assert.equal(floor.checks['Pinned-Dependencies'], 7);
+  assert.equal(floor.checks['Signed-Releases'], 0);
+  assert.equal(floor.checks['Token-Permissions'], 10);
+  assert.equal(floor.checks['Branch-Protection'], -1);
+  assert.equal(floor.checks.Fuzzing, 0);
+  assert.equal(floor.checks.Maintained, 0);
+  assert.equal(floor.checks.Contributors, 0);
+  assert.equal(floor.checks.License, 10);
+  assert.equal(floor.checks.SAST, 10);
+  assert.match(floor.policy, /Never lower/);
+  assert.match(floor.policy, /8 or higher is not required/);
+});
+
+test('the floor script exits 0 on the committed score and 1 on a drop', () => {
+  const floor = loadFloor();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gs-scorecard-'));
+  const ok = path.join(dir, 'ok.json');
+  const bad = path.join(dir, 'bad.json');
+  const checks = Object.entries(floor.checks).map(([name, score]) => ({ name, score }));
+  fs.writeFileSync(ok, JSON.stringify({ score: floor.minScore, date: floor.date, repo: { commit: floor.commit }, checks }));
+  fs.writeFileSync(bad, JSON.stringify({ score: 6.4, date: floor.date, repo: { commit: floor.commit }, checks }));
+  const pass = spawnSync(process.execPath, ['scripts/scorecard-floor.mjs', ok], { cwd: root, encoding: 'utf8' });
+  assert.equal(pass.status, 0, pass.stderr);
+  assert.match(pass.stdout, /meets floor 6\.5/);
+  const fail = spawnSync(process.execPath, ['scripts/scorecard-floor.mjs', bad], { cwd: root, encoding: 'utf8' });
+  assert.equal(fail.status, 1);
+  assert.match(fail.stderr, /overall 6\.4 is below floor 6\.5/);
+  const usage = spawnSync(process.execPath, ['scripts/scorecard-floor.mjs'], { cwd: root, encoding: 'utf8' });
+  assert.equal(usage.status, 2);
+});
+
+test('Scorecard workflow pins, floor command, and no unpinned npm install', () => {
+  const scorecard = fs.readFileSync(path.join(root, '.github/workflows/scorecard.yml'), 'utf8');
+  for (const pin of [
+    'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+    'ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5',
+    'github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c',
+    'node scripts/scorecard-floor.mjs results.json',
+    'results_format: sarif',
+    'results_format: json',
+  ]) {
+    assert.ok(scorecard.includes(pin), `scorecard workflow missing ${pin}`);
+  }
+  for (const file of ['ci.yml', 'release.yml', 'scorecard.yml', 'cflite.yml', 'sign-releases.yml']) {
+    const text = fs.readFileSync(path.join(root, '.github/workflows', file), 'utf8');
+    assert.equal(/\bnpm install\b/.test(text), false, `${file} must not run unpinned npm install`);
+  }
+  const dockerfile = fs.readFileSync(path.join(root, '.clusterfuzzlite/Dockerfile'), 'utf8');
+  assert.match(dockerfile, /base-builder-javascript@sha256:[0-9a-f]{64}/);
+  assert.match(dockerfile, /^FROM /m);
+  const lock = JSON.parse(fs.readFileSync(path.join(root, '.clusterfuzzlite/jazzer/package-lock.json'), 'utf8'));
+  assert.equal(lock.packages['node_modules/@jazzer.js/core'].version, '2.1.0');
+  assert.match(lock.packages['node_modules/@jazzer.js/core'].integrity, /^sha512-/);
+});
+
+test('ClusterFuzzLite target rejects hostile JSON without throwing on parse errors', async () => {
+  const target = require('../.clusterfuzzlite/fuzz_validate_system.cjs');
+  await target.fuzz(Buffer.from('not-json'));
+  await target.fuzz(Buffer.from('{"id":1}'));
+  await target.fuzz(Buffer.from(JSON.stringify(sample)));
+});
