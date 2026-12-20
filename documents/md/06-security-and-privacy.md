@@ -18,7 +18,9 @@
 | Supply chain | Zero dependencies; SHA-pinned CI actions; npm provenance | `npm ls` |
 
 ## Privacy
-No network, telemetry, account or API key. Data kept: system metadata you enter, SHA-256 digests, relative evidence paths, audit events. Not kept: file content, `.env` values, prompts, personal data. You are responsible for what you type into records; do not register real customer data.
+Core commands make no network call, and the tool has no telemetry, account or API key. Optional `intel update --url` is the only fetch. It accepts HTTPS only, caps the body at 8 MiB, checks the intel schema, rebuilds known fields, and writes a local cache through `isolateIntelCache`. That cache stays untrusted input for later matching.
+
+Data kept: system metadata you enter, SHA-256 digests, relative evidence paths, audit events. Not kept: file content, `.env` values, prompts, personal data. You are responsible for what you type into records; do not register real customer data.
 
 ## Residual risks
 - Anyone who can edit the workspace files can rewrite the whole chain and recompute hashes. Store the head hash (`audit verify` prints it) somewhere separate, or add signing later.
