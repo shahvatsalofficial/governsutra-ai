@@ -2,711 +2,717 @@ TAP version 13
 # Subtest: diff MCP metadata, invalid URL, missing lists
 ok 1 - diff MCP metadata, invalid URL, missing lists
   ---
-  duration_ms: 71.2853
+  duration_ms: 11.2266
   type: 'test'
   ...
 # Subtest: intel update network failure and kev match
 ok 2 - intel update network failure and kev match
   ---
-  duration_ms: 209.6911
+  duration_ms: 42.652
   type: 'test'
   ...
 # Subtest: secret history, hidden unicode, csv skip and formula, ci extra findings
 ok 3 - secret history, hidden unicode, csv skip and formula, ci extra findings
   ---
-  duration_ms: 3096.6241
+  duration_ms: 9266.3705
   type: 'test'
   ...
 # Subtest: control errors, evidence secret body, doctor torn audit, check baseline hit
 ok 4 - control errors, evidence secret body, doctor torn audit, check baseline hit
   ---
-  duration_ms: 571.4186
+  duration_ms: 2199.7363
   type: 'test'
   ...
 # Subtest: API missing workspace 404 and MCP stdio initialize
 ok 5 - API missing workspace 404 and MCP stdio initialize
   ---
-  duration_ms: 1701.8332
+  duration_ms: 5699.2047
   type: 'test'
   ...
 # Subtest: brand checker passes for required logo and README picture
 ok 6 - brand checker passes for required logo and README picture
   ---
-  duration_ms: 1767.2991
+  duration_ms: 1420.8441
   type: 'test'
   ...
 # Subtest: HTML reports embed logo, favicon and theme bootstrap
 ok 7 - HTML reports embed logo, favicon and theme bootstrap
   ---
-  duration_ms: 3.8048
+  duration_ms: 7.7545
   type: 'test'
   ...
 # Subtest: CLI --version honours NO_COLOR and still prints the version
 ok 8 - CLI --version honours NO_COLOR and still prints the version
   ---
-  duration_ms: 1206.7282
+  duration_ms: 4817.2168
   type: 'test'
   ...
 # Subtest: README picture files exist on disk
 ok 9 - README picture files exist on disk
   ---
-  duration_ms: 0.9669
+  duration_ms: 1.5757
   type: 'test'
   ...
 # Subtest: parse rejects empty, unknown, duplicate and missing values
 ok 10 - parse rejects empty, unknown, duplicate and missing values
   ---
-  duration_ms: 3.87
+  duration_ms: 5.2117
   type: 'test'
   ...
 # Subtest: in-process CLI walks register, mutate, intel and export commands
 ok 11 - in-process CLI walks register, mutate, intel and export commands
   ---
-  duration_ms: 27765.7667
+  duration_ms: 37280.9213
   type: 'test'
   ...
 # Subtest: CLI initializes and reports doctor status
 ok 12 - CLI initializes and reports doctor status
   ---
-  duration_ms: 2943.2265
+  duration_ms: 7141.1684
   type: 'test'
   ...
 # Subtest: CLI list without workspace fails and does not create one
 ok 13 - CLI list without workspace fails and does not create one
   ---
-  duration_ms: 1205.2308
+  duration_ms: 2807.0748
   type: 'test'
   ...
 # Subtest: CLI rejects unknown flags
 ok 14 - CLI rejects unknown flags
   ---
-  duration_ms: 1662.6209
+  duration_ms: 4113.7732
   type: 'test'
   ...
 # Subtest: CLI registers fixture and lists system
 ok 15 - CLI registers fixture and lists system
   ---
-  duration_ms: 4694.4871
+  duration_ms: 5346.3171
   type: 'test'
   ...
 # Subtest: CLI installs host adapter and refuses overwrite by default
 ok 16 - CLI installs host adapter and refuses overwrite by default
   ---
-  duration_ms: 19873.3562
+  duration_ms: 12296.6046
   type: 'test'
   ...
 # Subtest: CLI rejects unknown adapter
 ok 17 - CLI rejects unknown adapter
   ---
-  duration_ms: 972.2549
+  duration_ms: 1421.3975
   type: 'test'
   ...
 # Subtest: workspace initialization is idempotent
 ok 18 - workspace initialization is idempotent
   ---
-  duration_ms: 57.4711
+  duration_ms: 563.4175
   type: 'test'
   ...
 # Subtest: registers valid system and lists it
 ok 19 - registers valid system and lists it
   ---
-  duration_ms: 172.544
+  duration_ms: 1015.0706
   type: 'test'
   ...
 # Subtest: rejects duplicate IDs
 ok 20 - rejects duplicate IDs
   ---
-  duration_ms: 219.812
+  duration_ms: 1056.5425
   type: 'test'
   ...
 # Subtest: rejects missing owner and purpose
 ok 21 - rejects missing owner and purpose
   ---
-  duration_ms: 0.5386
+  duration_ms: 1.2351
   type: 'test'
   ...
 # Subtest: rejects unsafe IDs
 ok 22 - rejects unsafe IDs
   ---
-  duration_ms: 0.5361
+  duration_ms: 10.9549
   type: 'test'
   ...
 # Subtest: risk score is bounded and transparent
 ok 23 - risk score is bounded and transparent
   ---
-  duration_ms: 0.7132
+  duration_ms: 1.5943
   type: 'test'
   ...
 # Subtest: unknown risk inputs remain visible
 ok 24 - unknown risk inputs remain visible
   ---
-  duration_ms: 0.7297
+  duration_ms: 1.1894
   type: 'test'
   ...
 # Subtest: higher autonomy increases risk
 ok 25 - higher autonomy increases risk
   ---
-  duration_ms: 0.3666
+  duration_ms: 1.9112
   type: 'test'
   ...
 # Subtest: completeness reports missing items
 ok 26 - completeness reports missing items
   ---
-  duration_ms: 0.7566
+  duration_ms: 1.7332
   type: 'test'
   ...
 # Subtest: assessment never claims compliance
 ok 27 - assessment never claims compliance
   ---
-  duration_ms: 111.172
+  duration_ms: 1044.6078
   type: 'test'
   ...
 # Subtest: unknown data source produces unknown finding
 ok 28 - unknown data source produces unknown finding
   ---
-  duration_ms: 71.3321
+  duration_ms: 731.2652
   type: 'test'
   ...
 # Subtest: audit chain verifies after registration
 ok 29 - audit chain verifies after registration
   ---
-  duration_ms: 79.8941
+  duration_ms: 414.2652
   type: 'test'
   ...
 # Subtest: audit chain detects altered event
 ok 30 - audit chain detects altered event
   ---
-  duration_ms: 109.3905
+  duration_ms: 634.7428
   type: 'test'
   ...
 # Subtest: evidence hashes file without copying content
 ok 31 - evidence hashes file without copying content
   ---
-  duration_ms: 113.9223
+  duration_ms: 1123.3796
   type: 'test'
   ...
 # Subtest: evidence rejects path traversal
 ok 32 - evidence rejects path traversal
   ---
-  duration_ms: 82.4965
+  duration_ms: 668.3804
   type: 'test'
   ...
 # Subtest: evidence rejects .env files
 ok 33 - evidence rejects .env files
   ---
-  duration_ms: 95.6122
+  duration_ms: 508.3625
   type: 'test'
   ...
 # Subtest: repository scan detects provider dependency and MCP server
 ok 34 - repository scan detects provider dependency and MCP server
   ---
-  duration_ms: 16.3619
+  duration_ms: 37.3598
   type: 'test'
   ...
 # Subtest: repository scan explicitly avoids reading env values
 ok 35 - repository scan explicitly avoids reading env values
   ---
-  duration_ms: 11.7935
+  duration_ms: 15.6653
   type: 'test'
   ...
 # Subtest: markdown and HTML reports contain disclaimer
 ok 36 - markdown and HTML reports contain disclaimer
   ---
-  duration_ms: 99.5681
+  duration_ms: 538.9247
   type: 'test'
   ...
 # Subtest: writes three report formats
 ok 37 - writes three report formats
   ---
-  duration_ms: 498.1914
+  duration_ms: 3818.9074
   type: 'test'
   ...
 # Subtest: unknown system lookup fails clearly
 ok 38 - unknown system lookup fails clearly
   ---
-  duration_ms: 115.415
+  duration_ms: 660.4593
   type: 'test'
   ...
 # Subtest: evidence rejects symlinked paths that resolve outside workspace
 ok 39 - evidence rejects symlinked paths that resolve outside workspace
   ---
-  duration_ms: 77.099
+  duration_ms: 818.4856
   type: 'test'
   ...
 # Subtest: evidence enforces maximum size
 ok 40 - evidence enforces maximum size
   ---
-  duration_ms: 91.997
+  duration_ms: 394.2764
   type: 'test'
   ...
 # Subtest: HTML report escapes untrusted system names
 ok 41 - HTML report escapes untrusted system names
   ---
-  duration_ms: 166.8164
+  duration_ms: 538.2218
   type: 'test'
   ...
 # Subtest: package dependency URL credentials are redacted
 ok 42 - package dependency URL credentials are redacted
   ---
-  duration_ms: 33.2967
+  duration_ms: 75.7806
   type: 'test'
   ...
 # Subtest: Python dependency URL credentials are not copied to discovery result
 ok 43 - Python dependency URL credentials are not copied to discovery result
   ---
-  duration_ms: 37.0537
+  duration_ms: 68.4098
   type: 'test'
   ...
 # Subtest: registration requires explicit model and tool declarations
 ok 44 - registration requires explicit model and tool declarations
   ---
-  duration_ms: 68.1715
+  duration_ms: 294.8161
   type: 'test'
   ...
 # Subtest: repository scan skips manifest symlinks outside repository
 ok 45 - repository scan skips manifest symlinks outside repository # SKIP host cannot create file symlinks
   ---
-  duration_ms: 10.438
+  duration_ms: 26.5439
   type: 'test'
   ...
 # Subtest: repository scan skips oversized manifests
 ok 46 - repository scan skips oversized manifests
   ---
-  duration_ms: 37.1593
+  duration_ms: 42.2939
   type: 'test'
   ...
 # Subtest: Markdown report escapes link and formatting injection
 ok 47 - Markdown report escapes link and formatting injection
   ---
-  duration_ms: 127.2198
+  duration_ms: 391.3681
   type: 'test'
   ...
 # Subtest: control, exception and review lifecycle
 ok 48 - control, exception and review lifecycle
   ---
-  duration_ms: 908.9999
+  duration_ms: 4146.2034
   type: 'test'
   ...
 # Subtest: scan covers lock text, go, source import and model file
 ok 49 - scan covers lock text, go, source import and model file
   ---
-  duration_ms: 84.7723
+  duration_ms: 162.1375
   type: 'test'
   ...
 # Subtest: diff covers extra fields and intel stale/missing paths
 ok 50 - diff covers extra fields and intel stale/missing paths
   ---
-  duration_ms: 5.657
+  duration_ms: 4.7414
   type: 'test'
   ...
 # Subtest: intel update rejects non-https; secrets history and csv errors
 ok 51 - intel update rejects non-https; secrets history and csv errors
   ---
-  duration_ms: 416.3149
+  duration_ms: 1961.4401
+  type: 'test'
+  ...
+# Subtest: intel cache isolate copies primitives and update writes reconstructed files
+ok 52 - intel cache isolate copies primitives and update writes reconstructed files
+  ---
+  duration_ms: 921.9187
   type: 'test'
   ...
 # Subtest: sarif, bom import, eval import, check baseline, spdx bom
-ok 52 - sarif, bom import, eval import, check baseline, spdx bom
+ok 53 - sarif, bom import, eval import, check baseline, spdx bom
   ---
-  duration_ms: 221.272
+  duration_ms: 3430.8341
   type: 'test'
   ...
 # Subtest: MCP initialize, list, assess, check, affected, unknown
-ok 53 - MCP initialize, list, assess, check, affected, unknown
+ok 54 - MCP initialize, list, assess, check, affected, unknown
   ---
-  duration_ms: 213.1786
+  duration_ms: 1343.0892
   type: 'test'
   ...
 # Subtest: HTTP API 404, unknown system, systems list, audit verify, host reject
-ok 54 - HTTP API 404, unknown system, systems list, audit verify, host reject
+ok 55 - HTTP API 404, unknown system, systems list, audit verify, host reject
   ---
-  duration_ms: 344.3491
+  duration_ms: 813.9032
   type: 'test'
   ...
 # Subtest: UI server serves dashboard and rejects POST
-ok 55 - UI server serves dashboard and rejects POST
+ok 56 - UI server serves dashboard and rejects POST
   ---
-  duration_ms: 207.9591
+  duration_ms: 613.2382
   type: 'test'
   ...
 # Subtest: CLI covers remaining 0.3.0 commands
-ok 56 - CLI covers remaining 0.3.0 commands
+ok 57 - CLI covers remaining 0.3.0 commands
   ---
-  duration_ms: 52841.7105
+  duration_ms: 53287.6348
   type: 'test'
   ...
 # Subtest: schema, fingerprint, calendar buckets and unknown report schema
-ok 57 - schema, fingerprint, calendar buckets and unknown report schema
+ok 58 - schema, fingerprint, calendar buckets and unknown report schema
   ---
-  duration_ms: 122.0733
+  duration_ms: 181.8926
   type: 'test'
   ...
 # Subtest: version is consistent across package.json, code and plugin manifest
-ok 58 - version is consistent across package.json, code and plugin manifest
+ok 59 - version is consistent across package.json, code and plugin manifest
   ---
-  duration_ms: 8.1158
+  duration_ms: 73.4326
   type: 'test'
   ...
 # Subtest: every rule returns pass, fail, unknown or not-applicable with a reason
-ok 59 - every rule returns pass, fail, unknown or not-applicable with a reason
+ok 60 - every rule returns pass, fail, unknown or not-applicable with a reason
   ---
-  duration_ms: 12.078
+  duration_ms: 25.5777
   type: 'test'
   ...
 # Subtest: empty system fails or unknowns, never passes accountability or checkpoints
-ok 60 - empty system fails or unknowns, never passes accountability or checkpoints
+ok 61 - empty system fails or unknowns, never passes accountability or checkpoints
   ---
-  duration_ms: 0.8109
+  duration_ms: 0.7496
   type: 'test'
   ...
 # Subtest: GOV-004: verified control needs resolvable evidence and a named verifier
-ok 61 - GOV-004: verified control needs resolvable evidence and a named verifier
+ok 62 - GOV-004: verified control needs resolvable evidence and a named verifier
   ---
-  duration_ms: 2.7277
+  duration_ms: 2.9103
   type: 'test'
   ...
 # Subtest: GOV-004: expired evidence on a verified control fails, never pass
-ok 62 - GOV-004: expired evidence on a verified control fails, never pass
+ok 63 - GOV-004: expired evidence on a verified control fails, never pass
   ---
-  duration_ms: 0.87
+  duration_ms: 2.6764
   type: 'test'
   ...
 # Subtest: GOV-005 fails when raw data is flagged attached
-ok 63 - GOV-005 fails when raw data is flagged attached
+ok 64 - GOV-005 fails when raw data is flagged attached
   ---
-  duration_ms: 0.7631
+  duration_ms: 0.8567
   type: 'test'
   ...
 # Subtest: GOV-009 fails for a tool without permissions
-ok 64 - GOV-009 fails for a tool without permissions
+ok 65 - GOV-009 fails for a tool without permissions
   ---
-  duration_ms: 0.8575
+  duration_ms: 7.9094
   type: 'test'
   ...
 # Subtest: GOV-010 fails when an active system review date has passed
-ok 65 - GOV-010 fails when an active system review date has passed
+ok 66 - GOV-010 fails when an active system review date has passed
   ---
-  duration_ms: 1.3534
+  duration_ms: 1.3592
   type: 'test'
   ...
 # Subtest: exceptions: active human approval gives exception-approved; agent, expired and incomplete do not
-ok 66 - exceptions: active human approval gives exception-approved; agent, expired and incomplete do not
+ok 67 - exceptions: active human approval gives exception-approved; agent, expired and incomplete do not
   ---
-  duration_ms: 5.1341
+  duration_ms: 6.5129
   type: 'test'
   ...
 # Subtest: control status vocabulary is enforced
-ok 67 - control status vocabulary is enforced
+ok 68 - control status vocabulary is enforced
   ---
-  duration_ms: 8.9627
+  duration_ms: 13.8106
   type: 'test'
   ...
 # Subtest: validation rejects out-of-range and mistyped risk fields
-ok 68 - validation rejects out-of-range and mistyped risk fields
+ok 69 - validation rejects out-of-range and mistyped risk fields
   ---
-  duration_ms: 1.795
+  duration_ms: 8.5876
   type: 'test'
   ...
 # Subtest: risk sensitivity brackets the score for every factor
-ok 69 - risk sensitivity brackets the score for every factor
+ok 70 - risk sensitivity brackets the score for every factor
   ---
-  duration_ms: 1.4893
+  duration_ms: 3.8141
   type: 'test'
   ...
 # Subtest: assessment contains rules, evidence digests, unknowns, limitations and never approves
-ok 70 - assessment contains rules, evidence digests, unknowns, limitations and never approves
+ok 71 - assessment contains rules, evidence digests, unknowns, limitations and never approves
   ---
-  duration_ms: 211.7433
+  duration_ms: 1158.7402
   type: 'test'
   ...
 # Subtest: evidence verify detects changed, missing and expired files
-ok 71 - evidence verify detects changed, missing and expired files
+ok 72 - evidence verify detects changed, missing and expired files
   ---
-  duration_ms: 399.5915
+  duration_ms: 2395.7361
   type: 'test'
   ...
 # Subtest: evidence cannot be the governance workspace itself or a key file
-ok 72 - evidence cannot be the governance workspace itself or a key file
+ok 73 - evidence cannot be the governance workspace itself or a key file
   ---
-  duration_ms: 129.4612
+  duration_ms: 495.4576
   type: 'test'
   ...
 # Subtest: evidence for an unknown system is refused before any file is read
-ok 73 - evidence for an unknown system is refused before any file is read
+ok 74 - evidence for an unknown system is refused before any file is read
   ---
-  duration_ms: 39.5938
+  duration_ms: 404.8453
   type: 'test'
   ...
 # Subtest: audit log records registration, evidence and report events and stays valid
-ok 74 - audit log records registration, evidence and report events and stays valid
+ok 75 - audit log records registration, evidence and report events and stays valid
   ---
-  duration_ms: 175.1295
+  duration_ms: 3344.9477
   type: 'test'
   ...
 # Subtest: lockfile v3 and v1 formats give exact resolved versions with pointers and digests
-ok 75 - lockfile v3 and v1 formats give exact resolved versions with pointers and digests
+ok 76 - lockfile v3 and v1 formats give exact resolved versions with pointers and digests
   ---
-  duration_ms: 55.0932
+  duration_ms: 1294.4745
   type: 'test'
   ...
 # Subtest: poetry.lock and requirements pins are parsed
-ok 76 - poetry.lock and requirements pins are parsed
+ok 77 - poetry.lock and requirements pins are parsed
   ---
-  duration_ms: 48.8184
+  duration_ms: 425.5588
   type: 'test'
   ...
 # Subtest: package.json candidates carry a JSON pointer and line
-ok 77 - package.json candidates carry a JSON pointer and line
+ok 78 - package.json candidates carry a JSON pointer and line
   ---
-  duration_ms: 18.0577
+  duration_ms: 30.6509
   type: 'test'
   ...
 # Subtest: malformed manifests and lockfiles never throw
-ok 78 - malformed manifests and lockfiles never throw
+ok 79 - malformed manifests and lockfiles never throw
   ---
-  duration_ms: 54.8677
+  duration_ms: 437.5218
   type: 'test'
   ...
 # Subtest: MCP remote URLs are not copied into scan results
-ok 79 - MCP remote URLs are not copied into scan results
+ok 80 - MCP remote URLs are not copied into scan results
   ---
-  duration_ms: 31.0971
+  duration_ms: 128.7039
   type: 'test'
   ...
 # Subtest: manifest loader verifies digests and rejects tampered or invalid manifests
-ok 80 - manifest loader verifies digests and rejects tampered or invalid manifests
+ok 81 - manifest loader verifies digests and rejects tampered or invalid manifests
   ---
-  duration_ms: 37.8307
+  duration_ms: 69.7787
   type: 'test'
   ...
 # Subtest: manifest files that are huge are skipped, not read
-ok 81 - manifest files that are huge are skipped, not read
+ok 82 - manifest files that are huge are skipped, not read
   ---
-  duration_ms: 35.4587
+  duration_ms: 26.4806
   type: 'test'
   ...
 # Subtest: importManifests registers valid manifests as unconfirmed repository declarations
-ok 82 - importManifests registers valid manifests as unconfirmed repository declarations
+ok 83 - importManifests registers valid manifests as unconfirmed repository declarations
   ---
-  duration_ms: 161.3567
+  duration_ms: 472.6867
   type: 'test'
   ...
 # Subtest: diff flags model, tool, data, owner and intended-use changes with re-review triggers
-ok 83 - diff flags model, tool, data, owner and intended-use changes with re-review triggers
+ok 84 - diff flags model, tool, data, owner and intended-use changes with re-review triggers
   ---
-  duration_ms: 4.7068
+  duration_ms: 4.1515
   type: 'test'
   ...
 # Subtest: diff reports changed fields for a tool permission change
-ok 84 - diff reports changed fields for a tool permission change
+ok 85 - diff reports changed fields for a tool permission change
   ---
-  duration_ms: 0.9147
+  duration_ms: 7.4008
   type: 'test'
   ...
 # Subtest: scan diff detects added, changed and removed candidates; mixed kinds are refused
-ok 85 - scan diff detects added, changed and removed candidates; mixed kinds are refused
+ok 86 - scan diff detects added, changed and removed candidates; mixed kinds are refused
   ---
-  duration_ms: 1.2205
+  duration_ms: 6.8062
   type: 'test'
   ...
 # Subtest: seal detects edits and canonical form ignores key order
-ok 86 - seal detects edits and canonical form ignores key order
+ok 87 - seal detects edits and canonical form ignores key order
   ---
-  duration_ms: 0.6896
+  duration_ms: 3.8958
   type: 'test'
   ...
 # Subtest: isInside is separator-safe
-ok 87 - isInside is separator-safe
+ok 88 - isInside is separator-safe
   ---
-  duration_ms: 0.4595
+  duration_ms: 0.567
   type: 'test'
   ...
 # Subtest: independent audit runs, passes, seals and renders MD and HTML
-ok 88 - independent audit runs, passes, seals and renders MD and HTML
+ok 89 - independent audit runs, passes, seals and renders MD and HTML
   ---
-  duration_ms: 23290.5774
+  duration_ms: 17311.1643
   type: 'test'
   ...
 # Subtest: audit report seal breaks when a check result is edited
-ok 89 - audit report seal breaks when a check result is edited
+ok 90 - audit report seal breaks when a check result is edited
   ---
-  duration_ms: 5557.5045
+  duration_ms: 15949.7861
   type: 'test'
   ...
 # Subtest: installHost: dry-run writes nothing, bad hosts refused, all 9 hosts install
-ok 90 - installHost: dry-run writes nothing, bad hosts refused, all 9 hosts install
+ok 91 - installHost: dry-run writes nothing, bad hosts refused, all 9 hosts install
   ---
-  duration_ms: 5779.1127
+  duration_ms: 7695.7254
   type: 'test'
   ...
 # Subtest: installHost refusal leaves no partial install
-ok 91 - installHost refusal leaves no partial install
+ok 92 - installHost refusal leaves no partial install
   ---
-  duration_ms: 61.0772
+  duration_ms: 50.0008
   type: 'test'
   ...
 # Subtest: CLI: version, help, strict option parsing
-ok 92 - CLI: version, help, strict option parsing
+ok 93 - CLI: version, help, strict option parsing
   ---
-  duration_ms: 6147.244
+  duration_ms: 7335.7253
   type: 'test'
   ...
 # Subtest: CLI works from any directory (package-root resolution)
-ok 93 - CLI works from any directory (package-root resolution)
+ok 94 - CLI works from any directory (package-root resolution)
   ---
-  duration_ms: 1581.1544
+  duration_ms: 1696.3283
   type: 'test'
   ...
 # Subtest: CLI end to end: register, assess in 3 formats, evidence, report, diff, audit verify
-ok 94 - CLI end to end: register, assess in 3 formats, evidence, report, diff, audit verify
+ok 95 - CLI end to end: register, assess in 3 formats, evidence, report, diff, audit verify
   ---
-  duration_ms: 10500.0471
+  duration_ms: 9765.5255
   type: 'test'
   ...
 # Subtest: CLI audit writes three files, refuses overwrite without --force, and verify checks the seal
-ok 95 - CLI audit writes three files, refuses overwrite without --force, and verify checks the seal
+ok 96 - CLI audit writes three files, refuses overwrite without --force, and verify checks the seal
   ---
-  duration_ms: 19563.6247
+  duration_ms: 43774.7939
   type: 'test'
   ...
 # Subtest: CLI import-manifests and scan on the fixture repository
-ok 96 - CLI import-manifests and scan on the fixture repository
+ok 97 - CLI import-manifests and scan on the fixture repository
   ---
-  duration_ms: 1962.4912
+  duration_ms: 2303.2262
   type: 'test'
   ...
 # Subtest: CLI serve refuses a missing or short token
-ok 97 - CLI serve refuses a missing or short token
+ok 98 - CLI serve refuses a missing or short token
   ---
-  duration_ms: 907.7003
+  duration_ms: 1035.8357
   type: 'test'
   ...
 # Subtest: reports escape every untrusted field (rule reasons, tool names, data sources)
-ok 98 - reports escape every untrusted field (rule reasons, tool names, data sources)
+ok 99 - reports escape every untrusted field (rule reasons, tool names, data sources)
   ---
-  duration_ms: 92.0365
+  duration_ms: 77.4316
   type: 'test'
   ...
 # Subtest: every skill has valid frontmatter and concrete tool support; every agent has a mirrored host file
-ok 99 - every skill has valid frontmatter and concrete tool support; every agent has a mirrored host file
+ok 100 - every skill has valid frontmatter and concrete tool support; every agent has a mirrored host file
   ---
-  duration_ms: 15.6069
+  duration_ms: 43.983
   type: 'test'
   ...
 # Subtest: system schema covers exceptions with a human-only approver and the control status vocabulary
-ok 100 - system schema covers exceptions with a human-only approver and the control status vocabulary
+ok 101 - system schema covers exceptions with a human-only approver and the control status vocabulary
   ---
-  duration_ms: 1.5683
+  duration_ms: 1.6578
   type: 'test'
   ...
 # Subtest: register rejects unknown fields, forged provenance is stripped, secrets refused
-ok 101 - register rejects unknown fields, forged provenance is stripped, secrets refused
+ok 102 - register rejects unknown fields, forged provenance is stripped, secrets refused
   ---
-  duration_ms: 137.636
+  duration_ms: 1008.3001
   type: 'test'
   ...
 # Subtest: GOV-001 same owner, GOV-003 excluded from pass, exception 366-day bound
-ok 102 - GOV-001 same owner, GOV-003 excluded from pass, exception 366-day bound
+ok 103 - GOV-001 same owner, GOV-003 excluded from pass, exception 366-day bound
   ---
-  duration_ms: 375.2528
+  duration_ms: 1854.0589
   type: 'test'
   ...
 # Subtest: audit tail truncation fails verify; doctor repair refuses to hide it
-ok 103 - audit tail truncation fails verify; doctor repair refuses to hide it
+ok 104 - audit tail truncation fails verify; doctor repair refuses to hide it
   ---
-  duration_ms: 240.4144
+  duration_ms: 3494.2923
   type: 'test'
   ...
 # Subtest: scan without workspace does not create one; assess fail exits 2
-ok 104 - scan without workspace does not create one; assess fail exits 2
+ok 105 - scan without workspace does not create one; assess fail exits 2
   ---
-  duration_ms: 19001.272
+  duration_ms: 9188.423
   type: 'test'
   ...
 # Subtest: pyproject scan, install merge, secrets skip .env, intel exact version
-ok 105 - pyproject scan, install merge, secrets skip .env, intel exact version
+ok 106 - pyproject scan, install merge, secrets skip .env, intel exact version
   ---
-  duration_ms: 5584.5085
+  duration_ms: 10965.4943
   type: 'test'
   ...
 # Subtest: HTTP Host reject, UI Host reject, backup outside workspace, restore needs audit
-ok 106 - HTTP Host reject, UI Host reject, backup outside workspace, restore needs audit
+ok 107 - HTTP Host reject, UI Host reject, backup outside workspace, restore needs audit
   ---
-  duration_ms: 539.4681
+  duration_ms: 852.5127
   type: 'test'
   ...
 # Subtest: check FAIL exits 2; doctor missing workspace creates nothing
-ok 107 - check FAIL exits 2; doctor missing workspace creates nothing
+ok 108 - check FAIL exits 2; doctor missing workspace creates nothing
   ---
-  duration_ms: 3952.7868
+  duration_ms: 5126.7696
   type: 'test'
   ...
 # Subtest: secrets never return matched values and redact text
-ok 108 - secrets never return matched values and redact text
+ok 109 - secrets never return matched values and redact text
   ---
-  duration_ms: 7.9173
+  duration_ms: 17.8295
   type: 'test'
   ...
 # Subtest: update, retire, backup, restore, migrate and doctor repair
-ok 109 - update, retire, backup, restore, migrate and doctor repair
+ok 110 - update, retire, backup, restore, migrate and doctor repair
   ---
-  duration_ms: 1634.1647
+  duration_ms: 6337.718
   type: 'test'
   ...
 # Subtest: intel bundle loads and fixture advisory matches
-ok 110 - intel bundle loads and fixture advisory matches
+ok 111 - intel bundle loads and fixture advisory matches
   ---
-  duration_ms: 3.4782
+  duration_ms: 3.4107
   type: 'test'
   ...
 # Subtest: feature scanners run offline on a temp repo
-ok 111 - feature scanners run offline on a temp repo
+ok 112 - feature scanners run offline on a temp repo
   ---
-  duration_ms: 497.321
+  duration_ms: 915.9251
   type: 'test'
   ...
 # Subtest: check, discover, affected, calendar, pack, csv, templates, mcp, ui
-ok 112 - check, discover, affected, calendar, pack, csv, templates, mcp, ui
+ok 113 - check, discover, affected, calendar, pack, csv, templates, mcp, ui
   ---
-  duration_ms: 1256.7272
+  duration_ms: 1615.8376
   type: 'test'
   ...
 # Subtest: uninstall-ide restores or removes GovernSutra files
-ok 113 - uninstall-ide restores or removes GovernSutra files
+ok 114 - uninstall-ide restores or removes GovernSutra files
   ---
-  duration_ms: 1820.3157
+  duration_ms: 3251.6479
   type: 'test'
   ...
 # Subtest: CLI self-test, check, secrets, template, frameworks
-ok 114 - CLI self-test, check, secrets, template, frameworks
+ok 115 - CLI self-test, check, secrets, template, frameworks
   ---
-  duration_ms: 26789.1799
+  duration_ms: 30103.0432
   type: 'test'
   ...
 # Subtest: server health requires bearer token
-ok 115 - server health requires bearer token
+ok 116 - server health requires bearer token
   ---
-  duration_ms: 204.5971
+  duration_ms: 731.1661
   type: 'test'
   ...
 # Subtest: server exposes read-only system assessment
-ok 116 - server exposes read-only system assessment
+ok 117 - server exposes read-only system assessment
   ---
-  duration_ms: 63.9419
+  duration_ms: 587.5635
   type: 'test'
   ...
 # Subtest: server rejects writes and origins
-ok 117 - server rejects writes and origins
+ok 118 - server rejects writes and origins
   ---
-  duration_ms: 53.1028
+  duration_ms: 71.8856
   type: 'test'
   ...
-1..117
-# tests 117
+1..118
+# tests 118
 # suites 0
-# pass 116
+# pass 117
 # fail 0
 # cancelled 0
 # skipped 1
 # todo 0
-# duration_ms 84806.5086
+# duration_ms 128443.6128

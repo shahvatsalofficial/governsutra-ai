@@ -18,7 +18,7 @@ Status vocabulary: `implemented` = code exists and tests cover it; `planned` = d
 | Read-only loopback API | A19-A20, `server.test.mjs` |
 | `install-ide` / `uninstall-ide` for 9 hosts | A27-A28, CLI tests |
 | `check`, `doctor --repair`, backup/restore/migrate | `tests/release.test.mjs`, `tests/cli-inprocess.test.mjs` |
-| Offline intel bundle, secrets, stack, data stores, IaC, MCP, CI scans | `tests/release.test.mjs` |
+| Offline intel bundle, secrets, stack, data stores, IaC, MCP, CI scans | `tests/release.test.mjs`, `tests/coverage.test.mjs` (`isolateIntelCache`, mocked `intel update`) |
 | Read-only MCP server and offline UI | `tests/coverage.test.mjs` |
 | 20 agents, 26 skills, 10 rules, 8 workflows present | A30-A31 |
 | Coverage gates: statement ≥ 90%, branch ≥ 80% | `npm run coverage` |
