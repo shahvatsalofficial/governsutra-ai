@@ -80,19 +80,19 @@ test('fails a drop, allows an equal score, and notices a rise', () => {
   assert.ok(missing.problems.some((p) => p.includes('Fuzzing missing')));
 });
 
-test('committed floor is the 2026-12-20 public result and cannot be lowered in silence', () => {
+test('committed floor is the 2026-12-20 raised result and cannot be lowered in silence', () => {
   const floor = loadFloor();
-  assert.equal(round1(floor.minScore), 6.5);
-  assert.equal(floor.commit, '964ca8019a8dc15b6139c969b93027c105cbb2f1');
-  assert.equal(floor.date, '2026-12-20T16:57:23Z');
+  assert.equal(round1(floor.minScore), 7.8);
+  assert.equal(floor.commit, 'a0e40371ff460f69b9f9a8c28392c29ec471fe1c');
+  assert.equal(floor.date, '2026-12-20T18:20:37Z');
   assert.equal(Object.keys(floor.checks).length, 18);
   assert.equal(floor.checks['Code-Review'], 0);
   assert.equal(floor.checks['CII-Best-Practices'], 0);
-  assert.equal(floor.checks['Pinned-Dependencies'], 7);
-  assert.equal(floor.checks['Signed-Releases'], 0);
+  assert.equal(floor.checks['Pinned-Dependencies'], 10);
+  assert.equal(floor.checks['Signed-Releases'], 8);
   assert.equal(floor.checks['Token-Permissions'], 10);
   assert.equal(floor.checks['Branch-Protection'], -1);
-  assert.equal(floor.checks.Fuzzing, 0);
+  assert.equal(floor.checks.Fuzzing, 10);
   assert.equal(floor.checks.Maintained, 0);
   assert.equal(floor.checks.Contributors, 0);
   assert.equal(floor.checks.License, 10);
@@ -108,13 +108,13 @@ test('the floor script exits 0 on the committed score and 1 on a drop', () => {
   const bad = path.join(dir, 'bad.json');
   const checks = Object.entries(floor.checks).map(([name, score]) => ({ name, score }));
   fs.writeFileSync(ok, JSON.stringify({ score: floor.minScore, date: floor.date, repo: { commit: floor.commit }, checks }));
-  fs.writeFileSync(bad, JSON.stringify({ score: 6.4, date: floor.date, repo: { commit: floor.commit }, checks }));
+  fs.writeFileSync(bad, JSON.stringify({ score: 7.7, date: floor.date, repo: { commit: floor.commit }, checks }));
   const pass = spawnSync(process.execPath, ['scripts/scorecard-floor.mjs', ok], { cwd: root, encoding: 'utf8' });
   assert.equal(pass.status, 0, pass.stderr);
-  assert.match(pass.stdout, /meets floor 6\.5/);
+  assert.match(pass.stdout, /meets floor 7\.8/);
   const fail = spawnSync(process.execPath, ['scripts/scorecard-floor.mjs', bad], { cwd: root, encoding: 'utf8' });
   assert.equal(fail.status, 1);
-  assert.match(fail.stderr, /overall 6\.4 is below floor 6\.5/);
+  assert.match(fail.stderr, /overall 7\.7 is below floor 7\.8/);
   const usage = spawnSync(process.execPath, ['scripts/scorecard-floor.mjs'], { cwd: root, encoding: 'utf8' });
   assert.equal(usage.status, 2);
 });

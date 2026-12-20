@@ -22,7 +22,7 @@ Status vocabulary: `implemented` = code exists and tests cover it; `planned` = d
 | Read-only MCP server and offline UI | `tests/coverage.test.mjs` |
 | 20 agents, 26 skills, 10 rules, 8 workflows present | A30-A31 |
 | Coverage gates: statement ≥ 90%, branch ≥ 80% | `npm run coverage` |
-| Scorecard floor 6.5, ClusterFuzzLite target, signed GitHub release tarball workflow | `tests/scorecard-floor.test.mjs`, `docs/scorecard.md` |
+| Scorecard floor 7.8, ClusterFuzzLite target, signed GitHub release tarball workflow | `tests/scorecard-floor.test.mjs`, `docs/scorecard.md` |
 
 Run `npm test`, `npm run coverage` and `npm run proof` to reproduce. Recorded numbers: [`docs/proof/environment.json`](proof/environment.json).
 
