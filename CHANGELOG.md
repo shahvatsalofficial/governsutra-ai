@@ -7,6 +7,7 @@
 - Intel update writes only reconstructed string and boolean fields, as a local JSON cache rather than the HTTP body.
 - Intel cache writes go through `isolateIntelCache`, which copies JSON primitives into new objects and drops prototype keys. That local copy is what CodeQL sees at the file write.
 - Recorded proof and Pages counts now match the current suite: 118 tests, 117 passed, 1 skipped on this Windows host.
+- GitHub Actions: `actions/setup-node` 7.2.0, `actions/upload-pages-artifact` 5.0.1, and `github/codeql-action` 4.39.7. Dependabot groups CodeQL action updates so init, analyze and upload-sarif stay on one version.
 - Docs slug sanitizing strips tags until none remain. Version tests escape dots in regular expressions.
 - Release workflow keeps top-level `contents: read` and grants write only to the publish job.
 - Release CI gate waits while required checks are still running, instead of treating an unfinished check as a failure.
