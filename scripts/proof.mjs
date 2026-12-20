@@ -28,6 +28,8 @@ const tests = num('tests'), pass = num('pass'), fail = num('fail'), skipped = nu
 let seed = 20261119;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
 const pick = (a) => a[Math.floor(rnd() * a.length)];
+// 1e999 is intentional Infinity for the hostile-input corpus.
+// eslint-disable-next-line no-loss-of-precision -- 1e999 is Infinity on purpose
 const junk = () => pick([null, undefined, 0, -1, 1e999, NaN, '', ' ', 'x'.repeat(5000), '<script>alert(1)</script>', '[a](javascript:x)', '../../etc/passwd', '\u0000', true, [], {}, [[]], { a: { b: [1, 2, { c: null }] } }, '"; DROP TABLE', '${7*7}', '‮', 'A'.repeat(81)]);
 const base = JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures/sample-system.json'), 'utf8'));
 const fields = ['id', 'name', 'intendedUse', 'owner', 'riskOwner', 'models', 'tools', 'dataSources', 'humanCheckpoints', 'prohibitedUses', 'controls', 'exceptions', 'risk', 'lifecycle', 'nextReviewAt', 'deploymentContext'];

@@ -129,7 +129,7 @@ function scanWorkflows(base, found, notes) {
     const f = readBounded(base, rel, notes);
     if (!f) continue;
     files.push(rel);
-    for (const m of f.text.matchAll(/^\s*-?\s*uses:\s*([A-Za-z0-9._\/-]{1,120})@/gm)) {
+    for (const m of f.text.matchAll(/^\s*-?\s*uses:\s*([A-Za-z0-9._/-]{1,120})@/gm)) {
       if (/anthropics\/claude|openai|google-github-actions\/run-gemini|github\/copilot|codex|cursor/i.test(m[1])) found.push(candidate('ci-ai-action', m[1], 'unknown', rel, 'medium', { line: lineOf(f.text, m[0].trim()), sourceSha256: f.sha256, metadata: { note: 'CI step references an AI-related action; confirm purpose with the owner.' } }));
     }
   }
@@ -197,7 +197,7 @@ function scanSourceImports(file, source, found) {
   }
 }
 
-function scanModelFile(base, rel, found, notes) {
+function scanModelFile(base, rel, found, _notes) {
   const ext = path.extname(rel).toLowerCase();
   if (!MODEL_EXT.has(ext)) return;
   const abs = path.join(base, rel);

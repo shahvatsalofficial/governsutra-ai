@@ -1,13 +1,13 @@
-$ governsutra install-ide --host cursor --target C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-3JvJ55\ide --dry-run
+$ governsutra install-ide --host cursor --target C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-LBq2lu\ide --dry-run
 {
   "host": "cursor",
-  "target": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\govsut-proof-3JvJ55\\ide",
-  "portableAssets": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\govsut-proof-3JvJ55\\ide\\governsutra",
+  "target": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\govsut-proof-LBq2lu\\ide",
+  "portableAssets": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\govsut-proof-LBq2lu\\ide\\governsutra",
   "files": 97,
   "overwrites": false,
   "dryRun": true,
   "mergedInstructionFiles": [
-    "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\govsut-proof-3JvJ55\\ide\\.cursor\\rules\\governsutra.mdc"
+    "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\govsut-proof-LBq2lu\\ide\\.cursor\\rules\\governsutra.mdc"
   ],
   "note": "User instruction files are merged inside marked blocks and backed up. Skills and agents are copied to the host load path. Native runtime pickup still depends on the host."
 }

@@ -10,7 +10,7 @@ import { scanRepository } from './scan.mjs';
 import { findSecrets, isSecretPath } from './secrets.mjs';
 import { loadIntel, matchVulnerabilities, intelStatus } from './intel.mjs';
 import {
-  listSystems, getSystem, assessSystem, scanRepository as _scan, registerSystem, writeReport, verifyAudit, listEvidence
+  listSystems, getSystem, assessSystem, registerSystem, writeReport, verifyAudit, listEvidence
 } from './index.mjs';
 import { requireWorkspace, workspacePath, writeJson, readJson, ensureWorkspace } from './store.mjs';
 import { VERSION } from './version.mjs';
@@ -21,7 +21,7 @@ export function scanSecrets(repoRoot, { history = false } = {}) {
   const skippedSecretFiles = [];
   const base = path.resolve(repoRoot);
   const walk = (dir, rel = '') => {
-    let ents = [];
+    let ents;
     try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
     for (const ent of ents) {
       if (['.git', 'node_modules', '.governsutra'].includes(ent.name) || ent.isSymbolicLink()) continue;
@@ -131,7 +131,7 @@ export function scanIac(repoRoot) {
     envMap[env].push(rel);
   };
   const walk = (dir, rel = '') => {
-    let ents = [];
+    let ents;
     try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
     for (const ent of ents) {
       if (['.git', 'node_modules'].includes(ent.name) || ent.isSymbolicLink()) continue;

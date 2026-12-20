@@ -87,11 +87,11 @@ test('committed floor is the 2026-12-20 raised result and cannot be lowered in s
   assert.equal(floor.date, '2026-12-20T18:20:37Z');
   assert.equal(Object.keys(floor.checks).length, 18);
   assert.equal(floor.checks['Code-Review'], 0);
-  assert.equal(floor.checks['CII-Best-Practices'], 0);
+  assert.equal(floor.checks['CII-Best-Practices'], 2);
   assert.equal(floor.checks['Pinned-Dependencies'], 10);
-  assert.equal(floor.checks['Signed-Releases'], 8);
+  assert.equal(floor.checks['Signed-Releases'], 10);
   assert.equal(floor.checks['Token-Permissions'], 10);
-  assert.equal(floor.checks['Branch-Protection'], -1);
+  assert.equal(floor.checks['Branch-Protection'], 4);
   assert.equal(floor.checks.Fuzzing, 10);
   assert.equal(floor.checks.Maintained, 0);
   assert.equal(floor.checks.Contributors, 0);
@@ -138,7 +138,7 @@ test('Scorecard workflow pins, floor command, and no unpinned npm install', () =
   const analysis = scorecard.split('  floor:')[0];
   assert.equal(analysis.includes('actions/setup-node'), false, 'publishing job must not use setup-node');
   assert.equal(/\n\s+run:/.test(analysis), false, 'publishing job must not use run steps');
-  assert.match(scorecard, /  floor:/);
+  assert.match(scorecard, /\n {2}floor:/);
   const sign = fs.readFileSync(path.join(root, '.github/workflows/sign-releases.yml'), 'utf8');
   const release = fs.readFileSync(path.join(root, '.github/workflows/release.yml'), 'utf8');
   for (const text of [sign, release]) {
@@ -150,6 +150,18 @@ test('Scorecard workflow pins, floor command, and no unpinned npm install', () =
     const text = fs.readFileSync(path.join(root, '.github/workflows', file), 'utf8');
     assert.equal(/\bnpm install\b/.test(text), false, `${file} must not run unpinned npm install`);
   }
+  const ci = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(ci, /npm ci --ignore-scripts --no-audit --no-fund/);
+  assert.match(ci, /npm run lint/);
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.equal(pkg.devDependencies.eslint, '10.17.0');
+  assert.equal(pkg.devDependencies['@eslint/js'], '10.0.1');
+  assert.equal(pkg.scripts.lint, 'eslint . --max-warnings 0');
+  const rootLock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+  assert.equal(rootLock.packages['node_modules/eslint'].version, '10.17.0');
+  assert.equal(rootLock.packages['node_modules/@eslint/js'].version, '10.0.1');
+  assert.match(rootLock.packages['node_modules/eslint'].integrity, /^sha512-/);
+  assert.match(rootLock.packages['node_modules/@eslint/js'].integrity, /^sha512-/);
   const dockerfile = fs.readFileSync(path.join(root, '.clusterfuzzlite/Dockerfile'), 'utf8');
   assert.match(dockerfile, /base-builder-javascript@sha256:[0-9a-f]{64}/);
   assert.match(dockerfile, /^FROM /m);

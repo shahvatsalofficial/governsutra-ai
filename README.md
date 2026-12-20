@@ -42,7 +42,7 @@ governsutra assess --id MY-SYSTEM-1 --format md
 governsutra report --id MY-SYSTEM-1 --out ./reports/my-system-1
 ```
 
-From a clone: `npm test`, `npm run doctor`, `npm run demo`, `npm run audit`.
+From a clone: `npm ci --ignore-scripts --no-audit --no-fund`, `npm run lint`, `npm test`, `npm run doctor`, `npm run demo`, `npm run audit`.
 
 ## What you get
 
@@ -88,6 +88,7 @@ Read the [threat model](docs/THREAT_MODEL.md), the [evidence model](docs/EVIDENC
 Trust, but verify. Everything below is reproducible on your machine:
 
 ```bash
+npm run lint                               # ESLint; fails on any warning
 npm test                                   # unit, integration, security, CLI end to end
 npm run coverage                           # statement >= 90%, branch >= 80%
 npm run proof                              # regenerates docs/proof/: TAP log, fuzzing, CLI transcripts, sealed self-test report

@@ -1,5 +1,6 @@
 # Release Checklist
 
+- [ ] `npm run lint` passes after `npm ci --ignore-scripts --no-audit --no-fund`.
 - [ ] `npm test` passes from a clean extraction.
 - [ ] `npm run doctor` passes on supported Node.js versions.
 - [ ] Offline demo runs without credentials or network.

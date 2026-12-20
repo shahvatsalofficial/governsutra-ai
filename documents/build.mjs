@@ -130,6 +130,8 @@ function inline(s) {
     return `<a href="${u}"${/^https?:/.test(u) ? ' rel="noopener"' : ''}>${t}</a>`;
   });
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+  // Placeholders are NUL bytes so markdown code spans survive later replacements.
+  // eslint-disable-next-line no-control-regex -- intentional NUL placeholders, not untrusted input
   return s.replace(/\u0000(\d+)\u0000/g, (m, i) => '<code>' + esc(codes[i]) + '</code>');
 }
 function render(md) {

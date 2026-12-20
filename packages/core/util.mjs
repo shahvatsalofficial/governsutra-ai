@@ -33,7 +33,7 @@ export function verifySeal(report) {
 }
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const markdownSafe = (s) => String(s ?? '').replace(/\r?\n/g, ' ').replace(/[\\`*_{}\[\]()#!|<>~]/g, '\\$&');
+export const markdownSafe = (s) => String(s ?? '').replace(/\r?\n/g, ' ').replace(/[\\`*_{}[\]()#!|<>~]/g, '\\$&');
 
 // Opens a path, then reads from the file descriptor so a later path swap cannot change the bytes.
 export function openRegularFile(abs, maxBytes) {

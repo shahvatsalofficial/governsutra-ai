@@ -1,13 +1,13 @@
-$ governsutra assess --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-3JvJ55 --id AI-SYS-001 --format md
+$ governsutra assess --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-LBq2lu --id AI-SYS-001 --format md
 # GovernSutra AI — System Assessment: Customer Support Knowledge Assistant
 
 > **Decision:** `HUMAN_REVIEW_REQUIRED` — Automated checks never approve a system, an exception or a release. A named human owner decides.
 
 **System:** Customer Support Knowledge Assistant \(AI-SYS-001\)  
 **Lifecycle:** in-review  
-**Generated:** 2026-12-20T19:09:05.279Z  
+**Generated:** 2026-12-20T19:28:50.084Z  
 **Review scope:** Registry record plus attached evidence references only. No runtime, code or data inspection.  
-**Data cutoff (record last updated):** 2026-12-20T19:09:03.977Z  
+**Data cutoff (record last updated):** 2026-12-20T19:28:49.232Z  
 **Record provenance:** owner-declared  
 **Internal risk indicator:** 42/100 \(moderate\) — risk-model/1.0  
 **Inventory completeness:** 100% \(9/9\)  

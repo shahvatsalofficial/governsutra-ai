@@ -18,7 +18,7 @@ Use `governsutra self-test` for the tool's own assurance report. Use `governsutr
 
 ## Release process
 1. Work on a branch. Do not commit `steering/` or `graphify-out/`.
-2. `npm test`, `npm run coverage`, `npm run proof`, `npm run audit`, `npm run docs:build`, `npm run docs:check`, `npm run brand:check`.
+2. `npm ci --ignore-scripts --no-audit --no-fund`, `npm run lint`, `npm test`, `npm run coverage`, `npm run proof`, `npm run audit`, `npm run docs:build`, `npm run docs:check`, `npm run brand:check`.
 3. Open one pull request. Wait for green CI on Ubuntu and Windows.
 4. Merge. Tag `vX.Y.Z` matching `package.json`. `release.yml` publishes to npm only after CI is green.
 5. Do not claim legal compliance, certification, or OpenSSF Gold without current evidence.
