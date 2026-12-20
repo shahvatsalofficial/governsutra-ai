@@ -1,0 +1,11 @@
+{
+  "name": "governsutra-cflite-jazzer",
+  "private": true,
+  "dependencies": {
+    "@jazzer.js/core": "4.0.0"
+  },
+  "overrides": {
+    "cmake-js": "9.0.0",
+    "tar": "8.1.10"
+  }
+}

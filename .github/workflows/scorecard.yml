@@ -1,7 +1,11 @@
 name: Scorecard
+# OpenSSF Scorecard: public supply-chain grade for this repository.
+# Fails when the result drops below docs/scorecard-floor.json.
+# An equal score passes. A higher score passes. 8+ is not required.
 on:
   push:
     branches: [main]
+  pull_request:
   branch_protection_rule:
   schedule:
     - cron: "30 1 * * 6"
@@ -17,11 +21,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
       - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
         with:
           results_file: results.sarif
           results_format: sarif
-          publish_results: true
+          publish_results: ${{ github.event_name != 'pull_request' }}
+      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.json
+          results_format: json
+          publish_results: false
+      - name: Fail if the score dropped below the committed floor
+        if: github.event_name != 'pull_request'
+        run: node scripts/scorecard-floor.mjs results.json
       - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: results.sarif

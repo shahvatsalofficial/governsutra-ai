@@ -10,3 +10,4 @@ Read `AGENTS.md`, `docs/CLAUDE_MASTER_BUILD_PROMPT.md` and `docs/STATUS.md` befo
 - Human owners decide intended use, risk acceptance, legal applicability, exceptions and production release.
 - Add tests for normal, boundary, malicious and negative cases; update `docs/STATUS.md` with actual commands and outcomes.
 - Keep host-specific files generated from portable contracts in `skills/` and `adapters/`.
+- Never lower `docs/scorecard-floor.json`. Raise it only after a higher public Scorecard result.

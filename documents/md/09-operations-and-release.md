@@ -17,7 +17,7 @@
 ## Continuous integration
 
 <!--@@diagram:ci@@-->
-`.github/workflows/ci.yml`: tests, doctor, demo and self-test on Ubuntu (Node 22, 24) and Windows (22, 24); coverage gates; an npm-pack smoke test through the bin shim; a committed-secret scan; documentation links and brand files. macOS is not a required check. `codeql.yml`, `scorecard.yml` and `dependency-review.yml` add security analysis. Actions are pinned to commit SHAs. `pages.yml` publishes `documents/html` and brand assets to GitHub Pages. `release.yml` waits for green CI, then publishes to npm on a `vX.Y.Z` tag.
+`.github/workflows/ci.yml`: tests, doctor, demo and self-test on Ubuntu (Node 22, 24) and Windows (22, 24); coverage gates; an npm-pack smoke test that extracts the tarball and runs the CLI with `node`; a committed-secret scan; documentation links and brand files. macOS is not a required check. `codeql.yml`, `scorecard.yml`, `cflite.yml` and `dependency-review.yml` add security analysis. `cflite.yml` keeps `.clusterfuzzlite` for Scorecard and runs the Jazzer.js target from the committed lockfile. Actions are pinned to commit SHAs. `scorecard.yml` fails when the public Scorecard result drops below `docs/scorecard-floor.json`. The floor may stay equal or rise. It must never be lowered to make CI green. `pages.yml` publishes `documents/html` and brand assets to GitHub Pages. `release.yml` waits for green CI, then publishes to npm on a `vX.Y.Z` tag and attaches a Cosign-signed tarball to the GitHub release.
 
 ## Release checklist
 1. `npm test`, `npm run coverage`, `npm run proof`, `npm run audit`, `npm run docs:build`, `npm run docs:check`, `npm run brand:check` all green; commit the regenerated files.
@@ -30,7 +30,7 @@
 The first npm publish of this package was done by the maintainer. Later releases, including 0.3.0, use trusted publishing from `release.yml`. The release gate waits while required checks are still running. It fails only when a required check has completed without success.
 
 ## Maintenance
-Pin every GitHub Action to a full commit SHA. Review every new dependency before adding (the project has none). `main` requires a pull request and green required checks.
+Pin every GitHub Action to a full commit SHA. Review every new dependency before adding (the runtime package has none). `main` requires a pull request and green required checks. Scorecard floor numbers live in `docs/scorecard-floor.json` and `docs/scorecard.md`.
 
 ## Backups
 `.governsutra/` holds the registry, evidence index and audit log. Back it up with your normal tooling and record the `audit verify` head hash separately to make whole-file rewrites detectable.
