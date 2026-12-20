@@ -4,6 +4,7 @@
 
 ### Added
 - ESLint 10.17.0 with the official recommended config, `eqeqeq`, `no-var` and `prefer-const`. CI runs `npm run lint` and fails on any warning. The published CLI still has zero runtime dependencies. npm `0.3.0` is not republished.
+- OpenSSF Best Practices passing badge for project 18437. Gold is not claimed. The Scorecard floor for CII-Best-Practices rises from 2 to 5 after the public result. The overall floor stays 7.8.
 - GitHub release tarballs also get a SLSA provenance attestation and a `.intoto.jsonl` asset. Scorecard Signed-Releases can then read provenance. npm `0.3.0` is not republished.
 - OpenSSF Scorecard floor: `docs/scorecard-floor.json` records the 2026-12-20 result of 7.8 after Fuzzing, Pinned-Dependencies and Signed-Releases rose. CI fails if the overall score or any named check drops. A higher score passes and must be written back into the floor. Never lower a number to make CI green.
 - ClusterFuzzLite JavaScript target for `validateSystem`, `evaluateRules` and `computeRisk`. The Jazzer.js install uses a committed lockfile. CI runs that target with Jazzer.js because the ClusterFuzzLite GitHub Action cannot fuzz JavaScript.

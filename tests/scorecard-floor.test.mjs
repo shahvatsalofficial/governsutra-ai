@@ -83,11 +83,11 @@ test('fails a drop, allows an equal score, and notices a rise', () => {
 test('committed floor is the 2026-12-20 raised result and cannot be lowered in silence', () => {
   const floor = loadFloor();
   assert.equal(round1(floor.minScore), 7.8);
-  assert.equal(floor.commit, 'a0e40371ff460f69b9f9a8c28392c29ec471fe1c');
-  assert.equal(floor.date, '2026-12-20T18:20:37Z');
+  assert.equal(floor.commit, '47a8c76422cbdb85e0b44cad6922c9f55f473e72');
+  assert.equal(floor.date, '2026-12-20T19:36:05Z');
   assert.equal(Object.keys(floor.checks).length, 18);
   assert.equal(floor.checks['Code-Review'], 0);
-  assert.equal(floor.checks['CII-Best-Practices'], 2);
+  assert.equal(floor.checks['CII-Best-Practices'], 5);
   assert.equal(floor.checks['Pinned-Dependencies'], 10);
   assert.equal(floor.checks['Signed-Releases'], 10);
   assert.equal(floor.checks['Token-Permissions'], 10);
