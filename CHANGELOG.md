@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Added
-- OpenSSF Scorecard floor: `docs/scorecard-floor.json` records the 2026-12-20 public result of 6.5. CI fails if the overall score or any named check drops. A higher score passes and must be written back into the floor. Never lower a number to make CI green.
+- OpenSSF Scorecard floor: `docs/scorecard-floor.json` records the 2026-12-20 result of 7.8 after Fuzzing, Pinned-Dependencies and Signed-Releases rose. CI fails if the overall score or any named check drops. A higher score passes and must be written back into the floor. Never lower a number to make CI green.
 - ClusterFuzzLite JavaScript target for `validateSystem`, `evaluateRules` and `computeRisk`. The Jazzer.js install uses a committed lockfile. CI runs that target with Jazzer.js because the ClusterFuzzLite GitHub Action cannot fuzz JavaScript.
 - GitHub release tarballs are packed, checksummed and signed with Cosign keyless OIDC. `sign-releases.yml` can attach the same assets to existing tags without republishing npm.
 - Recorded proof counts: 125 tests, 124 passed, 1 skipped on this Windows host.

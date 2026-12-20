@@ -1,7 +1,7 @@
 {
-  "minScore": 6.5,
-  "commit": "964ca8019a8dc15b6139c969b93027c105cbb2f1",
-  "date": "2026-12-20T16:57:23Z",
+  "minScore": 7.8,
+  "commit": "a0e40371ff460f69b9f9a8c28392c29ec471fe1c",
+  "date": "2026-12-20T18:20:37Z",
   "source": "https://api.securityscorecards.dev/projects/github.com/shahvatsalofficial/governsutra-ai",
   "policy": "Fail when the overall score or any named check drops below this floor. A later public result may match the floor or go higher. Raise these numbers when a later public result is higher. Never lower them to make CI green. A score of 8 or higher is not required.",
   "checks": {
@@ -13,14 +13,14 @@
     "Contributors": 0,
     "Dangerous-Workflow": 10,
     "Dependency-Update-Tool": 10,
-    "Fuzzing": 0,
+    "Fuzzing": 10,
     "License": 10,
     "Maintained": 0,
     "Packaging": 10,
-    "Pinned-Dependencies": 7,
+    "Pinned-Dependencies": 10,
     "SAST": 10,
     "Security-Policy": 10,
-    "Signed-Releases": 0,
+    "Signed-Releases": 8,
     "Token-Permissions": 10,
     "Vulnerabilities": 10
   }
