@@ -38,4 +38,4 @@ Run `npm ci --ignore-scripts --no-audit --no-fund`, `npm run lint`, `npm test`, 
 - Intel fixture data is synthetic and unsigned. Empty `sha256` means unsigned-ok, not verified origin. Advisory matching is exact-version against the loaded bundle, not a live OSV/KEV feed.
 - Secret scan is pattern-based. `.env` and other secret-like files are noted and not read.
 - Required CI hosts are Ubuntu and Windows. macOS is not a required check.
-- OpenSSF Gold is not claimed. CII Best Practices badge, Code-Review, Contributors and Maintained stay at the Scorecard values the public scan reports. Human clauses C1, D5, D7 and brand owner-approve stay unproven.
+- OpenSSF Gold is not claimed. The CII Best Practices passing badge is recorded at project 18437. Code-Review, Contributors and Maintained stay at the Scorecard values the public scan reports. Human clauses C1, D5, D7 and brand owner-approve stay unproven.

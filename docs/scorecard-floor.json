@@ -1,14 +1,14 @@
 {
   "minScore": 7.8,
-  "commit": "a0e40371ff460f69b9f9a8c28392c29ec471fe1c",
-  "date": "2026-12-20T18:20:37Z",
+  "commit": "47a8c76422cbdb85e0b44cad6922c9f55f473e72",
+  "date": "2026-12-20T19:36:05Z",
   "source": "https://api.securityscorecards.dev/projects/github.com/shahvatsalofficial/governsutra-ai",
   "policy": "Fail when the overall score or any named check drops below this floor. A later public result may match the floor or go higher. Raise these numbers when a later public result is higher. Never lower them to make CI green. A score of 8 or higher is not required.",
   "checks": {
     "Binary-Artifacts": 10,
     "Branch-Protection": 4,
     "CI-Tests": 10,
-    "CII-Best-Practices": 2,
+    "CII-Best-Practices": 5,
     "Code-Review": 0,
     "Contributors": 0,
     "Dangerous-Workflow": 10,
