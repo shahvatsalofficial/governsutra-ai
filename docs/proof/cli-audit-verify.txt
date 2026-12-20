@@ -1,8 +1,8 @@
-$ governsutra audit verify --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-pdodRV
+$ governsutra audit verify --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-W8iBLQ
 {
   "valid": true,
   "eventCount": 2,
-  "headHash": "0afd8c964d0d1d19d6c6af630638041b3e2568aa7b91a6d64b2cdd1a80e7db8b",
+  "headHash": "d68a529c9237d35207e135f74d6586dc7656bca162e768f5924ac5e6a50dfd47",
   "issues": [],
   "limitation": "Hash chaining detects accidental or partial tampering; an administrator able to rewrite the entire log can recompute it. This is not a digital signature or immutable WORM storage."
 }

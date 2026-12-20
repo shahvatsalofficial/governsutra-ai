@@ -139,7 +139,8 @@ test('Scorecard workflow pins, floor command, and no unpinned npm install', () =
   assert.match(dockerfile, /base-builder-javascript@sha256:[0-9a-f]{64}/);
   assert.match(dockerfile, /^FROM /m);
   const lock = JSON.parse(fs.readFileSync(path.join(root, '.clusterfuzzlite/jazzer/package-lock.json'), 'utf8'));
-  assert.equal(lock.packages['node_modules/@jazzer.js/core'].version, '2.1.0');
+  assert.equal(lock.packages['node_modules/@jazzer.js/core'].version, '4.0.0');
+  assert.ok(!lock.packages['node_modules/tar'] || Number(String(lock.packages['node_modules/tar'].version).split('.')[0]) >= 7);
   assert.match(lock.packages['node_modules/@jazzer.js/core'].integrity, /^sha512-/);
 });
 

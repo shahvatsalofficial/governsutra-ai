@@ -1,7 +1,7 @@
 {
   "schema": "governsutra.audit.v1",
   "toolVersion": "0.3.0",
-  "recordedAt": "2026-12-20T17:50:45.404Z",
+  "recordedAt": "2026-12-20T18:00:43.371Z",
   "environment": {
     "node": "v24.15.0",
     "platform": "win32",
@@ -210,7 +210,7 @@
         "id": "A27",
         "title": "Host adapter install refuses to overwrite without --force",
         "expected": "refusal then success",
-        "observed": "Refusing to overwrite C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\govsut-audit-ide-Irr1Or\\governsutra\\agents\\governsutra-audit-verifier.md (+95 mor",
+        "observed": "Refusing to overwrite C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\govsut-audit-ide-Kzqf36\\governsutra\\agents\\governsutra-audit-verifier.md (+95 mor",
         "result": "pass"
       },
       {
@@ -309,7 +309,7 @@
   ],
   "evidence": {
     "algorithm": "sha256-canonical-json",
-    "sha256": "b580c032575f0da1164fcec79fc2849d90a95b2472e8c2c058326a52a14c6daa",
+    "sha256": "126994be55a0b4e69927d074e1fe265e3a192336e41f7fb6f5f4359d7efcf154",
     "note": "Detects change after sealing. Not a digital signature."
   }
 }
