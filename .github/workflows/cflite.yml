@@ -1,4 +1,8 @@
 name: ClusterFuzzLite
+# ClusterFuzzLite GitHub Action cannot fuzz JavaScript: the action rejects
+# sanitizer none, and the OSS-Fuzz JS compile step rejects every other sanitizer
+# except coverage, which does not run a fuzzer. Keep .clusterfuzzlite for the
+# Scorecard Fuzzing check, and run Jazzer.js from the committed lockfile here.
 on:
   pull_request:
   push:
@@ -13,14 +17,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: google/clusterfuzzlite/actions/build_fuzzers@52ecc61cb587ee99c26825a112a21abf19c7448c # main 2026-12
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          language: javascript
-          sanitizer: address
-      - uses: google/clusterfuzzlite/actions/run_fuzzers@52ecc61cb587ee99c26825a112a21abf19c7448c # main 2026-12
-        with:
-          language: javascript
-          sanitizer: address
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          fuzz-seconds: 60
-          mode: code-change
+          node-version: '24'
+      - name: Install Jazzer.js from the committed lockfile
+        working-directory: .clusterfuzzlite/jazzer
+        run: npm ci --no-audit --no-fund
+      - name: Fuzz validateSystem, evaluateRules and computeRisk
+        env:
+          NODE_PATH: ${{ github.workspace }}/.clusterfuzzlite/jazzer/node_modules
+        run: >
+          .clusterfuzzlite/jazzer/node_modules/.bin/jazzer
+          .clusterfuzzlite/fuzz_validate_system.cjs
+          --includes packages/
+          -- -max_total_time=60 -timeout=10 -rss_limit_mb=2048

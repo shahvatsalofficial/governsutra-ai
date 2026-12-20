@@ -24,7 +24,7 @@ The required test job locks every number in the floor file, so a commit that low
 | CII-Best-Practices | 0 | No bestpractices.dev badge. Gold is not claimed |
 | Code-Review | 0 | The probe counted 0/10 approved changesets |
 | Contributors | 0 | Scorecard sees no separate organizations |
-| Fuzzing | 0 | In-repo seeded fuzz tests are not the integration this check counts |
+| Fuzzing | 0 | Floor stays at the public scan. `.clusterfuzzlite/Dockerfile` is present so a later scan can count ClusterFuzzLite. CI runs the Jazzer.js target from the lockfile |
 | Maintained | 0 | The repository is under 90 days old |
 | Branch-Protection | -1 | The workflow token cannot read classic branch protection. This is not a score of 10 |
 

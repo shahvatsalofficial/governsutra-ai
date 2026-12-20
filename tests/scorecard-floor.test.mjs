@@ -138,10 +138,16 @@ test('Scorecard workflow pins, floor command, and no unpinned npm install', () =
   const dockerfile = fs.readFileSync(path.join(root, '.clusterfuzzlite/Dockerfile'), 'utf8');
   assert.match(dockerfile, /base-builder-javascript@sha256:[0-9a-f]{64}/);
   assert.match(dockerfile, /^FROM /m);
+  const cflite = fs.readFileSync(path.join(root, '.github/workflows/cflite.yml'), 'utf8');
+  assert.match(cflite, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
+  assert.match(cflite, /npm ci --no-audit --no-fund/);
+  assert.match(cflite, /fuzz_validate_system\.cjs/);
+  assert.match(cflite, /-max_total_time=60/);
   const lock = JSON.parse(fs.readFileSync(path.join(root, '.clusterfuzzlite/jazzer/package-lock.json'), 'utf8'));
   assert.equal(lock.packages['node_modules/@jazzer.js/core'].version, '4.0.0');
-  assert.ok(!lock.packages['node_modules/tar'] || Number(String(lock.packages['node_modules/tar'].version).split('.')[0]) >= 7);
+  assert.equal(lock.packages['node_modules/tar'].version, '8.1.10');
   assert.match(lock.packages['node_modules/@jazzer.js/core'].integrity, /^sha512-/);
+  assert.match(lock.packages['node_modules/tar'].integrity, /^sha512-/);
 });
 
 test('ClusterFuzzLite target rejects hostile JSON without throwing on parse errors', async () => {
