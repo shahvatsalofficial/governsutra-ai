@@ -97,7 +97,7 @@ export async function updateIntel(root, { url, dryRun = false } = {}) {
   const timer = setTimeout(() => ac.abort(), 15000);
   let res;
   try { res = await fetch(url, { redirect: 'error', signal: ac.signal }); }
-  catch (e) { throw new Error(`intel update failed: ${e.name === 'AbortError' ? 'timed out' : e.message}`); }
+  catch (e) { throw new Error(`intel update failed: ${e.name === 'AbortError' ? 'timed out' : e.message}`, { cause: e }); }
   finally { clearTimeout(timer); }
   if (!res.ok) throw new Error(`intel update failed: HTTP ${res.status}`);
   const declared = Number(res.headers.get('content-length') || 0);

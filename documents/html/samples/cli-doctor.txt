@@ -1,10 +1,10 @@
-$ governsutra doctor --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-3JvJ55
+$ governsutra doctor --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-LBq2lu
 {
   "ok": true,
   "tool": "governsutra-ai 0.3.0",
   "node": "v24.15.0",
   "platform": "win32",
-  "workspace": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\govsut-proof-3JvJ55",
+  "workspace": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\govsut-proof-LBq2lu",
   "checks": [
     {
       "id": "node",

@@ -3,9 +3,9 @@
 // Copyright 2026 Vatsal Shah
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import {
-  ensureWorkspace, registerSystem, listSystems, assessSystem, scanRepository, verifyAudit, readAudit, addEvidence, verifyEvidence,
+  ensureWorkspace, registerSystem, listSystems, assessSystem, scanRepository, verifyAudit, addEvidence, verifyEvidence,
   writeReport, importManifests, diffAny, verifySeal, VERSION, updateSystem, retireSystem, addControl, linkEvidence, verifyControl,
   requestException, approveException, revokeException, recordReview, doctor, backupWorkspace, restoreWorkspace, migrateWorkspace,
   requireWorkspace, workspaceExists

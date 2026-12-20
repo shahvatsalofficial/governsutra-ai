@@ -8,6 +8,8 @@ The [workflow](../.github/workflows/scorecard.yml) runs on every push to `main`,
 
 Scorecard result on 2026-12-20T18:20:37Z for commit `a0e40371ff460f69b9f9a8c28392c29ec471fe1c`. Scorecard v5.7.0. Overall **7.8**. The previous floor was 6.5 on `964ca8019a8dc15b6139c969b93027c105cbb2f1`. The floor rose. It was not lowered.
 
+A later public result on `09bcc87d2588b42adfaea6466b1dc153ffcebd6a` at 2026-12-20T19:19:21Z is overall **7.7**. Branch-Protection rose from -1 to 4, Signed-Releases rose from 8 to 10, and CII-Best-Practices rose from 0 to 2. Those check floors rose. The overall floor stays 7.8. CI fails while the public overall score is below 7.8. The overall floor was not lowered to make CI green.
+
 `docs/scorecard-floor.json` is that result. After each Scorecard run on `main`, `node scripts/scorecard-floor.mjs results.json` fails when the overall score or any named check is below the floor. An equal score passes. A higher score passes and prints a notice to raise the floor. Never lower a number to make CI green. A score of 8 or higher is not required.
 
 A score of `-1` means the probe did not score the check. The floor keeps `-1`. A later real score is a rise, not a reason to edit the file downward.
@@ -19,11 +21,11 @@ The required test job locks every number in the floor file, so a commit that low
 | Check | Floor | Why |
 |---|---|---|
 | Binary-Artifacts, CI-Tests, Dangerous-Workflow, Dependency-Update-Tool, Fuzzing, License, Packaging, Pinned-Dependencies, SAST, Security-Policy, Token-Permissions, Vulnerabilities | 10 | Passing on this scan |
-| Signed-Releases | 8 | The last four GitHub releases have a Cosign `.sigstore.json` asset. Provenance files are being attached. The floor stays 8 until a later public result is 10 |
-| CII-Best-Practices | 0 | No bestpractices.dev badge. Gold is not claimed |
-| Code-Review | 0 | The probe counted 0/11 approved changesets |
+| Signed-Releases | 10 | The last four GitHub releases have a Cosign `.sigstore.json` asset and a `.intoto.jsonl` provenance file |
+| CII-Best-Practices | 2 | Project 18437 is in progress. Passing is not earned. Gold is not claimed |
+| Code-Review | 0 | The probe counted 0/9 approved changesets |
 | Contributors | 0 | Scorecard sees no separate organizations |
 | Maintained | 0 | The repository is under 90 days old |
-| Branch-Protection | -1 | The workflow token cannot read classic branch protection. This is not a score of 10 |
+| Branch-Protection | 4 | A repository ruleset protects `main`. Approvers are not required, so a sole maintainer is not locked out |
 
 Gold is not claimed. This page records the floor. It is not a certification.

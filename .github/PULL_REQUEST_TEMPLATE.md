@@ -3,6 +3,7 @@ Required reviewer: `vatsalshah-ai`
 ## What changed?
 
 ## Evidence and tests
+- [ ] `npm run lint`
 - [ ] `npm test`
 - [ ] `npm run coverage`
 - [ ] `npm run doctor`

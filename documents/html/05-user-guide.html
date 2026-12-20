@@ -1,14 +1,14 @@
 <!doctype html><html lang="en" data-theme="light" data-theme-choice="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>User Guide | GovernSutra AI</title><meta name="description" content="A walk-through from zero to a reviewed AI system. All commands run offline. Prefer stories? Read the real-world scenarios first, then come back here."><link rel="canonical" href="https://shahvatsalofficial.github.io/governsutra-ai/05-user-guide.html"><link rel="icon" href="brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="brand/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="brand/apple-touch-icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#5B2C83"><meta property="og:type" content="website"><meta property="og:site_name" content="GovernSutra AI"><meta property="og:title" content="User Guide"><meta property="og:description" content="A walk-through from zero to a reviewed AI system. All commands run offline. Prefer stories? Read the real-world scenarios first, then come back here."><meta property="og:url" content="https://shahvatsalofficial.github.io/governsutra-ai/05-user-guide.html"><meta property="og:image" content="https://shahvatsalofficial.github.io/governsutra-ai/brand/social-card.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://shahvatsalofficial.github.io/governsutra-ai/brand/social-card.png"><meta name="author" content="Vatsal Shah"><meta name="keywords" content="AI governance, AI inventory, AI risk register, AI audit trail, MCP, model governance, NIST AI RMF, ISO 42001, EU AI Act evidence, responsible AI, agent skills, CLI"><script>
 (function () {
-  var allowed = { auto: 1, light: 1, dark: 1, mix: 1 };
-  var t = 'auto';
+  const allowed = { auto: 1, light: 1, dark: 1, mix: 1 };
+  let t = 'auto';
   try {
-    var saved = localStorage.getItem('gs-theme');
+    const saved = localStorage.getItem('gs-theme');
     if (allowed[saved]) t = saved;
-  } catch (e) { /* storage blocked: stay auto */ }
-  var resolved = t;
+  } catch { /* storage blocked: stay auto */ }
+  let resolved = t;
   if (t === 'auto') {
-    try { resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e2) { resolved = 'light'; }
+    try { resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch { resolved = 'light'; }
   }
   document.documentElement.setAttribute('data-theme', resolved === 'auto' ? 'light' : resolved);
   document.documentElement.setAttribute('data-theme-choice', t);

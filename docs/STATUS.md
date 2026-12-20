@@ -23,8 +23,9 @@ Status vocabulary: `implemented` = code exists and tests cover it; `planned` = d
 | 20 agents, 26 skills, 10 rules, 8 workflows present | A30-A31 |
 | Coverage gates: statement ≥ 90%, branch ≥ 80% | `npm run coverage` |
 | Scorecard floor 7.8, ClusterFuzzLite target, signed GitHub release tarball workflow, provenance writer | `tests/scorecard-floor.test.mjs`, `tests/write-intoto.test.mjs`, `docs/scorecard.md` |
+| ESLint recommended plus strict checks; CI fails on any warning | `eslint.config.js`, `npm run lint`, CI job `lint` |
 
-Run `npm test`, `npm run coverage` and `npm run proof` to reproduce. Recorded numbers: [`docs/proof/environment.json`](proof/environment.json).
+Run `npm ci --ignore-scripts --no-audit --no-fund`, `npm run lint`, `npm test`, `npm run coverage` and `npm run proof` to reproduce. Recorded numbers: [`docs/proof/environment.json`](proof/environment.json).
 
 ## Not implemented / not verified
 - No multi-user web app; no database; no SSO, RBAC, tenant isolation or encryption at rest.

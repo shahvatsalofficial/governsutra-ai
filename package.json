@@ -24,6 +24,7 @@
     "docs:build": "node documents/build.mjs",
     "docs:check": "node scripts/check-links.mjs",
     "brand:check": "node scripts/check-brand.mjs --built",
+    "lint": "eslint . --max-warnings 0",
     "pack:check": "npm pack --dry-run"
   },
   "bin": {
@@ -95,5 +96,9 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0"
   }
 }

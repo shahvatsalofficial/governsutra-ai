@@ -27,7 +27,7 @@ export function requireWorkspace(root = '.') {
 export function readJson(p, fallback) {
   if (!fs.existsSync(p)) return fallback;
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); }
-  catch (e) { throw new Error(`Cannot parse ${path.basename(p)}: ${e.message}. Run: governsutra doctor --repair`); }
+  catch (e) { throw new Error(`Cannot parse ${path.basename(p)}: ${e.message}. Run: governsutra doctor --repair`, { cause: e }); }
 }
 
 export function atomicWrite(p, body, mode = 0o600) {
@@ -55,7 +55,7 @@ export function withLock(root, fn) {
       finally { fs.closeSync(fd); try { fs.unlinkSync(lock); } catch { /* lock already gone */ } }
     } catch (e) {
       if (e.code !== 'EEXIST') throw e;
-      if (Date.now() - started > 15000) throw new Error('Workspace is locked by another GovernSutra process. Retry in a few seconds.');
+      if (Date.now() - started > 15000) throw new Error('Workspace is locked by another GovernSutra process. Retry in a few seconds.', { cause: e });
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
     }
   }

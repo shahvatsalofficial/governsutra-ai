@@ -44,6 +44,21 @@ jobs:
           name: audit-report
           path: audit-out
           retention-days: 14
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Install pinned lint tools
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: ESLint recommended plus strict checks
+        run: npm run lint
   coverage:
     name: coverage gates
     runs-on: ubuntu-latest

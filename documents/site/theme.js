@@ -1,14 +1,14 @@
 // Runs in <head> before paint. Auto follows the device. Saved choice is auto, light, dark or mix.
 (function () {
-  var allowed = { auto: 1, light: 1, dark: 1, mix: 1 };
-  var t = 'auto';
+  const allowed = { auto: 1, light: 1, dark: 1, mix: 1 };
+  let t = 'auto';
   try {
-    var saved = localStorage.getItem('gs-theme');
+    const saved = localStorage.getItem('gs-theme');
     if (allowed[saved]) t = saved;
-  } catch (e) { /* storage blocked: stay auto */ }
-  var resolved = t;
+  } catch { /* storage blocked: stay auto */ }
+  let resolved = t;
   if (t === 'auto') {
-    try { resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e2) { resolved = 'light'; }
+    try { resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch { resolved = 'light'; }
   }
   document.documentElement.setAttribute('data-theme', resolved === 'auto' ? 'light' : resolved);
   document.documentElement.setAttribute('data-theme-choice', t);
