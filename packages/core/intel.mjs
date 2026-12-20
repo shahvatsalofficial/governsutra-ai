@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sha256, canonical, now } from './util.mjs';
-import { workspacePath, requireWorkspace, writeJson } from './store.mjs';
+import { workspacePath, requireWorkspace } from './store.mjs';
 
 const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const BUNDLE_MAX_AGE_DAYS = 90;
@@ -32,6 +32,29 @@ export function loadIntel(root) {
   const digestMismatch = Boolean(expected) && expected !== computed;
   const stale = ageDays == null || ageDays > BUNDLE_MAX_AGE_DAYS || digestMismatch;
   return { present: true, stale, ageDays, data, digest, path: p, signatureOk: !expected || expected === computed, unsigned: !expected };
+}
+
+// Copy only JSON primitives into new objects so the cache write is a local value, not the HTTP body.
+export function isolateIntelCache(value, depth = 0) {
+  if (depth > 8) throw new Error('intel cache nesting exceeds 8');
+  if (value === null) return null;
+  const kind = typeof value;
+  if (kind === 'string') return String(value);
+  if (kind === 'boolean') return Boolean(value);
+  if (kind === 'number') {
+    if (!Number.isFinite(value)) throw new Error('intel cache numbers must be finite');
+    return Number(value);
+  }
+  if (Array.isArray(value)) return value.map((item) => isolateIntelCache(item, depth + 1));
+  if (kind === 'object') {
+    const out = {};
+    for (const key of Object.keys(value)) {
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+      out[key] = isolateIntelCache(value[key], depth + 1);
+    }
+    return out;
+  }
+  throw new Error('intel cache values must be JSON primitives, arrays or objects');
 }
 
 export function assertIntelBundle(data) {
@@ -103,8 +126,14 @@ export async function updateIntel(root, { url, dryRun = false } = {}) {
   if (dryRun) return { dryRun: true, generatedAt: data.generatedAt, advisories: (data.advisories || []).length };
   const dir = workspacePath(root, 'intel');
   fs.mkdirSync(dir, { recursive: true });
-  writeJson(path.join(dir, 'bundle.json'), data);
-  writeJson(path.join(dir, 'meta.json'), { fetchedAt: now(), urlHost: new URL(url).host, sha256: sha256(Buffer.from(canonical(data))) });
+  const localBundle = isolateIntelCache(data);
+  const localMeta = isolateIntelCache({
+    fetchedAt: now(),
+    urlHost: String(new URL(url).host),
+    sha256: sha256(Buffer.from(canonical(localBundle)))
+  });
+  fs.writeFileSync(path.join(dir, 'bundle.json'), `${JSON.stringify(localBundle, null, 2)}\n`, { mode: 0o600 });
+  fs.writeFileSync(path.join(dir, 'meta.json'), `${JSON.stringify(localMeta, null, 2)}\n`, { mode: 0o600 });
   return { saved: path.join(dir, 'bundle.json'), generatedAt: data.generatedAt };
 }
 
