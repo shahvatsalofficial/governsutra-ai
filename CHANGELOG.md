@@ -3,12 +3,14 @@
 ## Unreleased
 
 ### Added
+- GitHub release tarballs also get a SLSA provenance attestation and a `.intoto.jsonl` asset. Scorecard Signed-Releases can then read provenance. npm `0.3.0` is not republished.
 - OpenSSF Scorecard floor: `docs/scorecard-floor.json` records the 2026-12-20 result of 7.8 after Fuzzing, Pinned-Dependencies and Signed-Releases rose. CI fails if the overall score or any named check drops. A higher score passes and must be written back into the floor. Never lower a number to make CI green.
 - ClusterFuzzLite JavaScript target for `validateSystem`, `evaluateRules` and `computeRisk`. The Jazzer.js install uses a committed lockfile. CI runs that target with Jazzer.js because the ClusterFuzzLite GitHub Action cannot fuzz JavaScript.
 - GitHub release tarballs are packed, checksummed and signed with Cosign keyless OIDC. `sign-releases.yml` can attach the same assets to existing tags without republishing npm.
-- Recorded proof counts: 125 tests, 124 passed, 1 skipped on this Windows host.
+- Recorded proof counts: 128 tests, 127 passed, 1 skipped on this Windows host.
 
 ### Fixed
+- Scorecard publish failed with `job has unallowed step: actions/setup-node`. The analysis job now uses only the actions Scorecard allows. The floor check runs in a second job. A rejected publish fails the run.
 - Jazzer.js lockfile overrides `tar` to 8.1.10 and `cmake-js` to 9.0.0 so dependency review does not see the earlier `tar` advisories.
 - CI pack smoke test extracts the tarball and runs the CLI with `node`, so the workflow no longer uses an unpinned `npm install`.
 - Release workflow uses the Node 24 npm that already supports trusted publishing, and refuses npm older than 11.6.2.
