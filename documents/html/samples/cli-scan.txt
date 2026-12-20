@@ -1,6 +1,6 @@
-$ governsutra scan --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-vtaRlw --repo E:\Ai-Agents\GovernSutra-AI\fixtures\sample-repo
+$ governsutra scan --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-YbvmFZ --repo E:\Ai-Agents\GovernSutra-AI\fixtures\sample-repo
 {
-  "saved": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\govsut-proof-vtaRlw\\.governsutra\\scans\\latest.json",
+  "saved": "C:\\Users\\VATSAL~1\\AppData\\Local\\Temp\\govsut-proof-YbvmFZ\\.governsutra\\scans\\latest.json",
   "candidates": 4,
   "manifests": 1,
   "notes": [

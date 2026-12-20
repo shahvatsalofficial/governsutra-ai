@@ -22,6 +22,8 @@ Hash-chained logs and SHA-256 report seals are **tamper-evident, not cryptograph
 
 Never store secrets, raw personal data, credentials or production prompts in the registry or evidence directory. The tool refuses `.env`, key files and its own workspace as evidence, but it cannot recognise every secret.
 
+Optional `intel update --url` is the only network fetch. It accepts HTTPS only, caps the body at 8 MiB, checks the `governsutra.intel.v1` schema, rebuilds known fields, then writes a local cache through `isolateIntelCache`. That cache is still untrusted input for later matching. It is not a live advisory feed.
+
 ## In scope
 
 Path traversal, symlink escape, secret leakage into reports or scan results, report injection (HTML or Markdown), API authentication or write bypass, unbounded file reads, prototype pollution or crashes from hostile manifests, and false-assurance bugs (anything that turns UNKNOWN into pass).
