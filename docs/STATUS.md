@@ -1,4 +1,4 @@
-# Implementation Status — 2026-12-20 (v0.3.0)
+# Implementation Status — 2026-12-22 (v0.3.0)
 
 Status vocabulary: `implemented` = code exists and tests cover it; `planned` = design only; `not verified` = no execution evidence. Planned work is never shown as complete.
 

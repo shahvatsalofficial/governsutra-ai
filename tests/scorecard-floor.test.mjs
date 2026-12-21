@@ -80,11 +80,11 @@ test('fails a drop, allows an equal score, and notices a rise', () => {
   assert.ok(missing.problems.some((p) => p.includes('Fuzzing missing')));
 });
 
-test('committed floor is the 2026-12-20 raised result and cannot be lowered in silence', () => {
+test('committed floor is the 2026-12-21 refreshed result and cannot be lowered in silence', () => {
   const floor = loadFloor();
   assert.equal(round1(floor.minScore), 7.8);
-  assert.equal(floor.commit, '47a8c76422cbdb85e0b44cad6922c9f55f473e72');
-  assert.equal(floor.date, '2026-12-20T19:36:05Z');
+  assert.equal(floor.commit, '8b24035e44e85864edf6f2cfe22e93c82aaf4693');
+  assert.equal(floor.date, '2026-12-21T19:41:30Z');
   assert.equal(Object.keys(floor.checks).length, 18);
   assert.equal(floor.checks['Code-Review'], 0);
   assert.equal(floor.checks['CII-Best-Practices'], 5);

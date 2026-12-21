@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Recorded the refreshed public Scorecard scan of 2026-12-21T19:41:30Z on `8b24035`. Overall stays 7.8. No named check rose. Floor numbers were not lowered. npm `0.3.0` is not republished.
 - ESLint 10.17.0 with the official recommended config, `eqeqeq`, `no-var` and `prefer-const`. CI runs `npm run lint` and fails on any warning. The published CLI still has zero runtime dependencies. npm `0.3.0` is not republished.
 - OpenSSF Best Practices passing badge for project 18437. Gold is not claimed. The Scorecard floor for CII-Best-Practices rises from 2 to 5 after the public result. The overall floor stays 7.8.
 - GitHub release tarballs also get a SLSA provenance attestation and a `.intoto.jsonl` asset. Scorecard Signed-Releases can then read provenance. npm `0.3.0` is not republished.
