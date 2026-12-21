@@ -6,7 +6,7 @@ The [workflow](../.github/workflows/scorecard.yml) runs on every push to `main`,
 
 ## Floor
 
-Scorecard result on 2026-12-20T19:36:05Z for commit `47a8c76422cbdb85e0b44cad6922c9f55f473e72`. Scorecard v5.7.0. Overall **7.8**. The previous overall floor was 7.8 on `a0e40371ff460f69b9f9a8c28392c29ec471fe1c`. The overall floor stayed 7.8. It was not lowered.
+Scorecard result on 2026-12-21T19:41:30Z for commit `8b24035e44e85864edf6f2cfe22e93c82aaf4693`. Scorecard v5.7.0. Overall **7.8**. The previous recorded scan was 7.8 on `47a8c76422cbdb85e0b44cad6922c9f55f473e72`. The overall floor stayed 7.8. It was not lowered. No named check rose on the fresh scan, so no check floor rose.
 
 A public result on `09bcc87d2588b42adfaea6466b1dc153ffcebd6a` at 2026-12-20T19:19:21Z was overall **7.7**. Branch-Protection rose from -1 to 4, Signed-Releases rose from 8 to 10, and CII-Best-Practices rose from 0 to 2. Those check floors rose. The overall floor stayed 7.8 while CI failed. After the passing badge, the public result on `47a8c76` returned to 7.8 and CII-Best-Practices rose to 5.
 
