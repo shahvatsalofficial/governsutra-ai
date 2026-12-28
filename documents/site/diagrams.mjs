@@ -115,5 +115,5 @@ export function terminal(lines, title = 'terminal') {
     const cls = l.startsWith('$') ? 't-cmd' : /FAIL|BREAKING|breaking|ERROR|error/.test(l) ? 't-bad' : /PASS|passed|true/.test(l) ? 't-ok' : /REVIEW|risky|warn/.test(l) ? 't-warn' : 't-out';
     return `<span class="${cls}">${esc(l)}</span>`;
   }).join('\n');
-  return `<div class="term" role="img" aria-label="Terminal example"><div class="term-bar"><i></i><i></i><i></i><span>${esc(title)}</span></div><pre>${body}</pre></div>`;
+  return `<div class="term" role="img" aria-label="Terminal example"><div class="term-bar"><i></i><i></i><i></i><span>${esc(title)}</span></div><pre tabindex="0">${body}</pre></div>`;
 }

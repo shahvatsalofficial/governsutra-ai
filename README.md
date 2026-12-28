@@ -274,7 +274,7 @@ See [`docs/CONTRACT.md`](docs/CONTRACT.md).
 
 ## How this repo protects itself
 
-`main` takes changes through a pull request. The required check is `ci-gate`. The branch must be up to date. History stays linear. Force push and deletion are blocked. Required approvals stay 0. Ruleset files live in [`.github/rulesets/`](.github/rulesets/).
+`main` takes changes through a pull request. The required check is `ci-gate`. The branch must be up to date. History stays linear. Force push and deletion are blocked. Required approvals stay 0. Ruleset files live in [`.github/rulesets/`](.github/rulesets/). A separate visual job runs Playwright and axe at 390 px and 1440 px.
 
 ## Documentation
 

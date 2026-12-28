@@ -13,6 +13,7 @@ import { checkDiscoverability } from '../scripts/check-discoverability.mjs';
 import { checkRepoSettings } from '../scripts/check-repo-settings.mjs';
 import { checkContract } from '../scripts/check-contract.mjs';
 import { checkDom } from '../scripts/check-dom.mjs';
+import { pageProblems } from '../scripts/page-contract.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const run = (script, args = []) => {
@@ -70,6 +71,29 @@ test('planted missing title fails check-seo', () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test('planted invisible FAQ JSON-LD fails check-seo', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'govsut-seo-ld-'));
+  fs.mkdirSync(path.join(dir, 'documents/html'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'docs/seo'), { recursive: true });
+  fs.mkdirSync(path.join(dir, '.github'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'docs/seo/keywords.md'), '- AI governance\n');
+  fs.writeFileSync(path.join(dir, 'README.md'), 'AI governance offline\n');
+  fs.writeFileSync(path.join(dir, '.github/repo-metadata.json'), JSON.stringify({ description: 'AI governance offline' }));
+  const ld = JSON.stringify({
+    '@graph': [
+      { '@type': 'SoftwareApplication', name: 'GovernSutra AI', applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows', license: 'Apache-2.0', codeRepository: 'https://example.invalid', offers: { price: '0' } },
+      { '@type': 'FAQPage', mainEntity: [{ acceptedAnswer: { text: 'Hidden answer that is not on the page.' } }] },
+    ],
+  });
+  fs.writeFileSync(path.join(dir, 'documents/html/index.html'), `<html><head><title>Home title for seo check xx</title><meta name="description" content="Local first AI governance CLI for policy checks."><link rel="canonical" href="https://shahvatsalofficial.github.io/governsutra-ai/"><meta property="og:image" content="x"><meta name="twitter:card" content="summary"><script type="application/ld+json">${ld}</script></head><body><h1>Home</h1><a href="benchmarks.html">b</a><a href="compare.html">c</a><a href="03-architecture.html">a</a><a href="11-roadmap-and-faq.html">f</a> EvalSutra</body></html>`);
+  fs.writeFileSync(path.join(dir, 'documents/html/sitemap.xml'), '<urlset><loc>https://shahvatsalofficial.github.io/governsutra-ai/</loc></urlset>');
+  fs.writeFileSync(path.join(dir, 'documents/html/robots.txt'), 'User-agent: *\n');
+  fs.writeFileSync(path.join(dir, 'documents/html/404.html'), '<html><head><title>Missing page title for seo</title><meta name="description" content="Missing"><link rel="canonical" href="https://shahvatsalofficial.github.io/governsutra-ai/404.html"><meta property="og:image" content="x"><meta name="twitter:card" content="summary"><script type="application/ld+json">{"@type":"SoftwareApplication","name":"x"}</script></head><body><h1>Missing</h1></body></html>');
+  const { errors } = checkSeo(dir);
+  assert.ok(errors.some((e) => e.includes('FAQ JSON-LD text not visible') || e.includes('SoftwareApplication missing') || e.includes('broken internal link')));
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 test('planted ruleset without ci-gate fails check-repo-settings', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'govsut-rules-'));
   fs.mkdirSync(path.join(dir, '.github/rulesets'), { recursive: true });
@@ -93,6 +117,12 @@ test('planted missing discoverability files fail in process', () => {
   fs.writeFileSync(path.join(dir, 'CHANGELOG.md'), 'none\n');
   assert.ok(checkDiscoverability(dir).length > 0);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('page contract flags overflow and extra h1', () => {
+  assert.deepEqual(pageProblems({ scrollWidth: 390, viewport: 390, h1Count: 1 }), []);
+  assert.ok(pageProblems({ scrollWidth: 900, viewport: 390, h1Count: 1 }).includes('overflow'));
+  assert.ok(pageProblems({ scrollWidth: 390, viewport: 390, h1Count: 2 }).some((e) => e.startsWith('h1 count')));
 });
 
 test('planted missing DOM pages fail in process', () => {

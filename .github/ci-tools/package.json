@@ -1,0 +1,10 @@
+{
+  "name": "governsutra-ci-tools",
+  "private": true,
+  "description": "Locked browser-test tools for CI. Not part of the published package and never a runtime dependency.",
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "axe-core": "4.11.0",
+    "playwright": "1.66.1"
+  }
+}

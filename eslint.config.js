@@ -48,6 +48,8 @@ export default [
       'examples/**',
       'fixtures/**',
       'node_modules/**',
+      '.github/ci-tools/**',
+      'artifacts/**',
     ],
   },
   js.configs.recommended,
@@ -75,7 +77,7 @@ export default [
     rules: strictRules,
   },
   {
-    files: ['documents/site/**/*.js'],
+    files: ['documents/site/**/*.js', 'scripts/visual-browser.mjs'],
     languageOptions: {
       globals: {
         ...nodeGlobals,

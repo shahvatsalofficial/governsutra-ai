@@ -32,7 +32,9 @@
     "check:discoverability": "node scripts/check-discoverability.mjs",
     "check:repo-settings": "node scripts/check-repo-settings.mjs",
     "check:contract": "node scripts/check-contract.mjs",
-    "check:dom": "node scripts/check-dom.mjs"
+    "check:dom": "node scripts/check-dom.mjs",
+    "check:visual-browser": "node scripts/visual-browser.mjs",
+    "check:seo-live": "node scripts/check-seo-live.mjs"
   },
   "main": "./packages/core/index.mjs",
   "types": "./packages/index.d.ts",

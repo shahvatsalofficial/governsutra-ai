@@ -68,8 +68,40 @@ export function checkSeo(root = DEFAULT_ROOT) {
     if (!html.includes('BreadcrumbList')) errors.push(`${name}: missing BreadcrumbList JSON-LD`);
     if (!html.includes('og:image')) errors.push(`${name}: missing og:image`);
     if (!html.includes('twitter:card')) errors.push(`${name}: missing twitter card`);
+    const ld = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1];
+    if (ld) {
+      try {
+        const data = JSON.parse(ld);
+        const graph = Array.isArray(data['@graph']) ? data['@graph'] : [data];
+        const app = graph.find((n) => n['@type'] === 'SoftwareApplication');
+        if (!app) errors.push(`${name}: JSON-LD missing SoftwareApplication node`);
+        else {
+          for (const key of ['name', 'applicationCategory', 'operatingSystem', 'license', 'codeRepository']) {
+            if (!app[key]) errors.push(`${name}: SoftwareApplication missing ${key}`);
+          }
+          if (!app.offers || app.offers.price !== '0') errors.push(`${name}: SoftwareApplication offers must be free`);
+        }
+        const faq = graph.find((n) => n['@type'] === 'FAQPage');
+        if (faq) {
+          for (const q of faq.mainEntity ?? []) {
+            const text = q?.acceptedAnswer?.text ?? '';
+            if (text && !html.includes(text)) errors.push(`${name}: FAQ JSON-LD text not visible`);
+          }
+        }
+      } catch {
+        errors.push(`${name}: JSON-LD is not valid JSON`);
+      }
+    }
     if (name === '11-roadmap-and-faq.html' || name.startsWith('faq-')) {
       if (!html.includes('"@type":"FAQPage"')) errors.push(`${name}: missing FAQPage JSON-LD`);
+    }
+    for (const m of html.matchAll(/\shref="([^"]*)"/g)) {
+      const href = m[1];
+      if (/^(https?:|mailto:|#$|data:)/.test(href) || href === '') continue;
+      const file = href.split('#')[0];
+      if (!file) continue;
+      const target = resolve(dirname(join(HTML, name)), file);
+      if (!existsSync(target)) errors.push(`${name}: broken internal link ${href}`);
     }
     const loc = name === 'index.html' ? SITE : SITE + name;
     if (name !== '404.html' && sitemap && !sitemap.includes(`<loc>${loc}</loc>`)) errors.push(`${name}: missing from sitemap`);
