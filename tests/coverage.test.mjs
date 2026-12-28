@@ -27,7 +27,11 @@ import sample from '../fixtures/sample-system.json' with { type: 'json' };
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cli = path.join(root, 'packages/cli/index.mjs');
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'govsut-cov-'));
-const run = (args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
+const run = (args) => {
+  const x = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', timeout: 45000 });
+  if (x.error) throw x.error;
+  return x;
+};
 const sys = (id, over = {}) => ({ ...structuredClone(sample), id, ...over });
 const soon = () => new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10);
 

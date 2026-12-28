@@ -1,4 +1,4 @@
-Required reviewer: `vatsalshah-ai`
+Required reviewers: `vatsalshah-ai` and `vatsalshah12`
 
 ## What changed?
 
@@ -16,3 +16,8 @@ Required reviewer: `vatsalshah-ai`
 ## Governance claim review
 - [ ] No unsupported legal, certification, compliance or safety claim
 - [ ] Unknown evidence remains visible
+
+## Required reviewers
+
+- Request review from `vatsalshah-ai` and `vatsalshah12`.
+- OpenSSF Gold needs a second unrelated contributor and two-person review. Do not claim Gold.

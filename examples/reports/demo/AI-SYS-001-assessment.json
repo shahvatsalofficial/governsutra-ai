@@ -3,13 +3,13 @@
   "systemId": "AI-SYS-001",
   "systemName": "Customer Support Knowledge Assistant",
   "lifecycle": "in-review",
-  "generatedAt": "2026-12-19T20:07:53.187Z",
-  "toolVersion": "0.3.0",
+  "generatedAt": "2026-12-28T12:21:04.747Z",
+  "toolVersion": "0.3.1",
   "policyHash": "6fea656e41001a17de9a956b41d401dcba5be7b4cdde00d21501a7c68332d13f",
   "passCount": 8,
   "scope": {
     "boundary": "Registry record plus attached evidence references only. No runtime, code or data inspection.",
-    "dataCutoff": "2026-12-19T20:07:53.158Z",
+    "dataCutoff": "2026-12-28T12:21:04.729Z",
     "provenance": {
       "kind": "owner-declared",
       "confirmedByOwner": false

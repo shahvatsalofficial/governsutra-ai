@@ -121,6 +121,29 @@ jobs:
           node-version: '24'
       - name: Build docs and check links plus brand files
         run: |
+          npm run faq:sync
           npm run docs:build
           npm run docs:check
           npm run brand:check
+          npm run check:aeo
+          npm run check:seo
+          npm run check:discoverability
+          npm run check:repo-settings
+          npm run check:contract
+          npm run check:dom
+  gate:
+    name: ci-gate
+    needs: [test, lint, coverage, package, secrets-scan, docs]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every CI job to pass
+        env:
+          TEST: ${{ needs.test.result }}
+          LINT: ${{ needs.lint.result }}
+          COVERAGE: ${{ needs.coverage.result }}
+          PACKAGE: ${{ needs.package.result }}
+          SECRETS: ${{ needs.secrets-scan.result }}
+          DOCS: ${{ needs.docs.result }}
+        run: test "$TEST" = "success" && test "$LINT" = "success" && test "$COVERAGE" = "success" && test "$PACKAGE" = "success" && test "$SECRETS" = "success" && test "$DOCS" = "success"

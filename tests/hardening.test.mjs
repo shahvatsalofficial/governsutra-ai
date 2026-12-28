@@ -23,7 +23,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cli = path.join(root, 'packages/cli/index.mjs');
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'govsut-hard-'));
 const sys = (id, over = {}) => ({ ...structuredClone(sample), id, ...over });
-const run = (args, cwd = root) => spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8' });
+const run = (args, cwd = root) => {
+  const x = spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8', timeout: 45000 });
+  if (x.error) throw x.error;
+  return x;
+};
 function rawGet(port, headers) {
   return new Promise((resolve, reject) => {
     const req = http.request({ host: '127.0.0.1', port, path: '/', headers }, (res) => {

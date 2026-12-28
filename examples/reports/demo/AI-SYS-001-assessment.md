@@ -4,9 +4,9 @@
 
 **System:** Customer Support Knowledge Assistant \(AI-SYS-001\)  
 **Lifecycle:** in-review  
-**Generated:** 2026-12-19T20:07:53.187Z  
+**Generated:** 2026-12-28T12:21:04.747Z  
 **Review scope:** Registry record plus attached evidence references only. No runtime, code or data inspection.  
-**Data cutoff (record last updated):** 2026-12-19T20:07:53.158Z  
+**Data cutoff (record last updated):** 2026-12-28T12:21:04.729Z  
 **Record provenance:** owner-declared  
 **Internal risk indicator:** 42/100 \(moderate\) — risk-model/1.0  
 **Inventory completeness:** 100% \(9/9\)  
@@ -82,6 +82,6 @@ _Unknown inputs are scored 3 of 5 \(mid-scale\) and listed in unknownFactors; th
 - This is an internal engineering review aid. It is not legal advice, a regulatory classification, a compliance determination, a certification or proof of safety.
 
 ---
-GovernSutra AI 0.3.0 · Know the system. Trace the evidence. Keep humans accountable. · created by Vatsal Shah · Apache-2.0
+GovernSutra AI 0.3.1 · Know the system. Trace the evidence. Keep humans accountable. · created by Vatsal Shah · Apache-2.0
 
 _This is an internal engineering review aid. It is not legal advice, a regulatory classification, a compliance determination, a certification or proof of safety._

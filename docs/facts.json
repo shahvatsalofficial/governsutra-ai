@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-28",
+  "product": "GovernSutra AI",
+  "rules": 10,
+  "nodeMin": 22,
+  "runtimeDependencies": 0,
+  "agents": 20,
+  "skills": 26,
+  "exitOk": 0,
+  "exitUsage": 1,
+  "exitFail": 2,
+  "year": 2026,
+  "rulesRange": "GOV-001 GOV-010"
+}

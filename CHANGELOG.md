@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 0.3.1 — 2026-12-28
+
+What changed for me: FAQ and compare pages, a stable JSON contract with types, and `ci-gate` as the required check.
+
+### Added
+- Answer-first FAQ in `docs/faq.json`, question pages, FAQPage JSON-LD, `llms-full.txt`, compare and recorded benchmark pages.
+- Pages SEO checks: titles, descriptions, canonical, sitemap, robots, 404, JSON-LD, Open Graph.
+- Repo discoverability files, social preview size check, and `scripts/apply-repo-metadata.mjs`.
+- Committed rulesets, `ci-gate`, and offline `scripts/check-repo-settings.mjs`.
+- Package `exports`, `types`, assessment schema, contract tests, exit codes and deprecation policy.
+
 ### Added
 - Recorded the refreshed public Scorecard scan of 2026-12-21T19:41:30Z on `8b24035`. Overall stays 7.8. No named check rose. Floor numbers were not lowered. npm `0.3.0` is not republished.
 - ESLint 10.17.0 with the official recommended config, `eqeqeq`, `no-var` and `prefer-const`. CI runs `npm run lint` and fails on any warning. The published CLI still has zero runtime dependencies. npm `0.3.0` is not republished.
@@ -10,7 +21,7 @@
 - OpenSSF Scorecard floor: `docs/scorecard-floor.json` records the 2026-12-20 result of 7.8 after Fuzzing, Pinned-Dependencies and Signed-Releases rose. CI fails if the overall score or any named check drops. A higher score passes and must be written back into the floor. Never lower a number to make CI green.
 - ClusterFuzzLite JavaScript target for `validateSystem`, `evaluateRules` and `computeRisk`. The Jazzer.js install uses a committed lockfile. CI runs that target with Jazzer.js because the ClusterFuzzLite GitHub Action cannot fuzz JavaScript.
 - GitHub release tarballs are packed, checksummed and signed with Cosign keyless OIDC. `sign-releases.yml` can attach the same assets to existing tags without republishing npm.
-- Recorded proof counts: 128 tests, 127 passed, 1 skipped on this Windows host.
+- Recorded proof counts: 135 tests, 134 passed, 1 skipped on this Windows host.
 
 ### Fixed
 - Scorecard publish failed with `job has unallowed step: actions/setup-node`. The analysis job now uses only the actions Scorecard allows. The floor check runs in a second job. A rejected publish fails the run.

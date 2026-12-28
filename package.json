@@ -1,6 +1,6 @@
 {
   "name": "governsutra-ai",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": false,
   "type": "module",
   "description": "GovernSutra AI: local-first AI system governance registry, evidence and risk intelligence CLI. Tracks AI systems, models, tools, MCP servers and data sources; evaluates 10 transparent rules; hash-chained audit log; JSON/Markdown/HTML audit reports; 20 agent roles and 26 portable skills. Zero dependencies, no API keys.",
@@ -25,7 +25,24 @@
     "docs:check": "node scripts/check-links.mjs",
     "brand:check": "node scripts/check-brand.mjs --built",
     "lint": "eslint . --max-warnings 0",
-    "pack:check": "npm pack --dry-run"
+    "pack:check": "npm pack --dry-run",
+    "faq:sync": "node scripts/sync-faq.mjs",
+    "check:aeo": "node scripts/check-aeo.mjs",
+    "check:seo": "node scripts/check-seo.mjs",
+    "check:discoverability": "node scripts/check-discoverability.mjs",
+    "check:repo-settings": "node scripts/check-repo-settings.mjs",
+    "check:contract": "node scripts/check-contract.mjs",
+    "check:dom": "node scripts/check-dom.mjs"
+  },
+  "main": "./packages/core/index.mjs",
+  "types": "./packages/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./packages/index.d.ts",
+      "import": "./packages/core/index.mjs"
+    },
+    "./cli": "./packages/cli/index.mjs",
+    "./package.json": "./package.json"
   },
   "bin": {
     "governsutra": "packages/cli/index.mjs",
@@ -91,7 +108,8 @@
     "AGENTS.md",
     "CLAUDE.md",
     "GEMINI.md",
-    "llms.txt"
+    "llms.txt",
+    "llms-full.txt"
   ],
   "publishConfig": {
     "access": "public",

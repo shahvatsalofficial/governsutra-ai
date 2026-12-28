@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-28",
+  "note": "Recorded proof counts from docs/proof. Not a speed comparison with other tools.",
+  "source": "docs/proof/environment.json",
+  "fuzzSource": "docs/proof/fuzz-results.json"
+}

@@ -1,4 +1,4 @@
-# Implementation Status — 2026-12-22 (v0.3.0)
+# Implementation Status — 2026-12-28 (v0.3.1)
 
 Status vocabulary: `implemented` = code exists and tests cover it; `planned` = design only; `not verified` = no execution evidence. Planned work is never shown as complete.
 
@@ -24,6 +24,7 @@ Status vocabulary: `implemented` = code exists and tests cover it; `planned` = d
 | Coverage gates: statement ≥ 90%, branch ≥ 80% | `npm run coverage` |
 | Scorecard floor 7.8, ClusterFuzzLite target, signed GitHub release tarball workflow, provenance writer | `tests/scorecard-floor.test.mjs`, `tests/write-intoto.test.mjs`, `docs/scorecard.md` |
 | ESLint recommended plus strict checks; CI fails on any warning | `eslint.config.js`, `npm run lint`, CI job `lint` |
+| FAQ source, AEO/SEO checks, compare page, JSON contract and types, committed rulesets, `ci-gate` | `docs/faq.json`, `scripts/check-aeo.mjs`, `scripts/check-seo.mjs`, `scripts/check-contract.mjs`, `.github/rulesets/main.json` |
 
 Run `npm ci --ignore-scripts --no-audit --no-fund`, `npm run lint`, `npm test`, `npm run coverage` and `npm run proof` to reproduce. Recorded numbers: [`docs/proof/environment.json`](proof/environment.json).
 
