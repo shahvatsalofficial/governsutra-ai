@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Vatsal Shah
-// Offline DOM check for built Pages. Geometry and axe stay report-only until a pinned browser job exists.
+// Offline DOM check for built Pages. Geometry and axe run in scripts/visual-browser.mjs.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -9,3 +9,5 @@ coverage/
 *.tgz
 .tmp-test/
 .tmp-test2/
+artifacts/
+.github/ci-tools/node_modules/

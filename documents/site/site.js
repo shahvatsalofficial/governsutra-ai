@@ -44,6 +44,9 @@
     const b = document.createElement('button'); b.type = 'button'; b.className = 'copy'; b.setAttribute('aria-label', 'Copy code');
     const s = document.createElement('span'); s.className = 'lbl'; s.textContent = 'Copy'; b.appendChild(s); b.addEventListener('click', function () { copy(pre.innerText.replace(/\n$/, ''), b); }); w.appendChild(b);
   });
+  document.querySelectorAll('pre, .install code, .term pre, .tw').forEach(function (el) {
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+  });
 
   const links = document.querySelectorAll('.toc-r a');
   if (links.length && 'IntersectionObserver' in window) {

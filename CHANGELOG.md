@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Headless Playwright and axe visual contract at 390 px and 1440 px. Search Console and Bing stay owner tokens; live check is report-only. npm `0.3.1` is not republished.
+
 ## 0.3.1 — 2026-12-28
 
 What changed for me: FAQ and compare pages, a stable JSON contract with types, and `ci-gate` as the required check.
