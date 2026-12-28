@@ -12,3 +12,5 @@
 - [ ] No legal, certification, compliance or safety guarantee appears in product copy.
 - [ ] License, dependency inventory, SBOM, security policy and release notes are correct.
 - [ ] Human governance decision recorded for release.
+
+Track work in JIRA project `OSC` only. Comment the `OSC` issue after merge or release. Transition to Done only when acceptance is true. Do not use ClickUp.

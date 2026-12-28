@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-28",
+  "note": "Product facts, not a speed benchmark. Rival rows say where the other tool is stronger.",
+  "tools": [
+    {
+      "id": "governsutra",
+      "name": "GovernSutra AI",
+      "offline": true,
+      "keyless": true,
+      "license": "Apache-2.0",
+      "hostedDashboard": false,
+      "legalAdvice": false,
+      "source": "package.json",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "responsible-ai-toolbox",
+      "name": "Microsoft Responsible AI Toolbox",
+      "offline": false,
+      "keyless": true,
+      "license": "MIT",
+      "hostedDashboard": true,
+      "betterAt": "interactive fairness and error dashboards on model outputs",
+      "source": "https://responsibleaitoolbox.ai/",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "aif360",
+      "name": "AI Fairness 360",
+      "offline": true,
+      "keyless": true,
+      "license": "Apache-2.0",
+      "hostedDashboard": false,
+      "betterAt": "bias metrics and mitigation algorithms on datasets",
+      "source": "https://github.com/Trusted-AI/AIF360",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "spreadsheet",
+      "name": "Spreadsheet register",
+      "offline": true,
+      "keyless": true,
+      "license": "n/a",
+      "hostedDashboard": false,
+      "betterAt": "custom columns a team already maintains by hand",
+      "source": "docs/compare.json",
+      "date": "2026-12-28"
+    }
+  ]
+}

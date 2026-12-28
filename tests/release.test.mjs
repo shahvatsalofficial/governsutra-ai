@@ -23,7 +23,11 @@ import sample from '../fixtures/sample-system.json' with { type: 'json' };
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cli = path.join(root, 'packages/cli/index.mjs');
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'govsut-rel-'));
-const run = (args, cwd = root) => spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8' });
+const run = (args, cwd = root) => {
+  const x = spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8', timeout: 45000 });
+  if (x.error) throw x.error;
+  return x;
+};
 const sys = (id, over = {}) => ({ ...structuredClone(sample), id, ...over });
 
 test('secrets never return matched values and redact text', () => {

@@ -2,7 +2,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ['documents/**', 'assets/**', 'docs/brand/**', '.github/workflows/pages.yml']
+    paths: ['documents/**', 'assets/**', 'docs/**', 'llms.txt', 'llms-full.txt', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,3 +32,6 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: IndexNow ping (report-only)
+        continue-on-error: true
+        run: echo "IndexNow ping is report-only. Owner key is not committed."

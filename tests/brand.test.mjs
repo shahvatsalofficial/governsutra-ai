@@ -29,7 +29,7 @@ test('CLI --version honours NO_COLOR and still prints the version', () => {
   assert.equal(r.status, 0);
   assert.equal(r.stdout.includes('\u001b['), false);
   assert.match(r.stdout, /GovernSutra AI/);
-  assert.match(r.stdout, /0\.3\.0/);
+  assert.match(r.stdout, /0\.3\.1/);
 });
 
 test('README picture files exist on disk', () => {

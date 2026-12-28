@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shahvatsalofficial.github.io/governsutra-ai/schemas/assessment.schema.json",
+  "title": "GovernSutra assessment",
+  "type": "object",
+  "required": ["schema", "systemId", "systemName", "generatedAt", "toolVersion", "rules", "findings", "risk", "decision", "disclaimer"],
+  "properties": {
+    "schema": { "const": "governsutra.assessment.v2" },
+    "systemId": { "type": "string", "minLength": 1 },
+    "systemName": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "toolVersion": { "type": "string" },
+    "rules": { "type": "array" },
+    "findings": { "type": "array" },
+    "risk": { "type": "object" },
+    "decision": { "const": "HUMAN_REVIEW_REQUIRED" },
+    "disclaimer": { "type": "string", "minLength": 1 }
+  }
+}

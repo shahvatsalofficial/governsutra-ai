@@ -1,4 +1,4 @@
-$ governsutra assess --root C:\Users\VATSAL~1\AppData\Local\Temp\govsut-proof-LBq2lu
+$ governsutra assess --root E:\Ai-Agents\GovernSutra-AI\.tmp-test2\govsut-proof-TvugMI
 
 [stderr]
 GovernSutra: --id is required

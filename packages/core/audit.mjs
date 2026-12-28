@@ -56,9 +56,16 @@ async function assurance() {
     await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const port = srv.address().port; const addr = srv.address().address;
     try {
       const u = `http://127.0.0.1:${port}/health`; const h = { Authorization: `Bearer ${token}` };
-      const a = (await fetch(u)).status, b = (await fetch(u, { method: 'POST', headers: h })).status, c = (await fetch(u, { headers: { ...h, Origin: 'https://evil.example' } })).status, d = (await fetch(u, { headers: h })).status;
+      const opt = (extra = {}) => ({ ...extra, signal: AbortSignal.timeout(8000) });
+      const a = (await fetch(u, opt())).status, b = (await fetch(u, opt({ method: 'POST', headers: h }))).status, c = (await fetch(u, opt({ headers: { ...h, Origin: 'https://evil.example' } }))).status, d = (await fetch(u, opt({ headers: h }))).status;
       return { ok: a === 401 && b === 405 && c === 403 && d === 200 && addr === '127.0.0.1', observed: `noAuth=${a} POST=${b} origin=${c} ok=${d} bind=${addr}` };
-    } finally { srv.closeAllConnections?.(); await new Promise((ok) => srv.close(ok)); }
+    } finally {
+      srv.closeAllConnections?.();
+      await Promise.race([
+        new Promise((ok) => srv.close(ok)),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('server close timeout')), 5000))
+      ]);
+    }
   });
   await add('A20', 'Server refuses weak tokens', 'error', () => throwsLike(() => createGovernanceServer({ root: '.', token: 'short' }), /24 characters/));
   await add('A21', 'Manifest with wrong integrity digest is rejected', 'status digest-mismatch, no system', () => { const r = tmp('man'); fs.mkdirSync(path.join(r, 'governance/ai-systems'), { recursive: true }); fs.writeFileSync(path.join(r, 'governance/ai-systems/a.json'), JSON.stringify({ ...sys('MAN-1'), integrity: { sha256: 'f'.repeat(64) } })); const m = loadManifests(r).manifests[0]; return { ok: m.status === 'digest-mismatch' && m.system === null, observed: m.status }; });

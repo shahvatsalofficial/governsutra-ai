@@ -1,0 +1,22 @@
+{
+  "description": "Local-first AI governance CLI for policy checks for AI use: evidence-linked AI inventory, 10 transparent rules, change diff, hash-chained audit log and audit reports. Offline. Zero dependencies. Not legal advice.",
+  "homepage": "https://shahvatsalofficial.github.io/governsutra-ai/",
+  "topics": [
+    "ai-governance",
+    "ai-inventory",
+    "ai-risk",
+    "audit-trail",
+    "responsible-ai",
+    "mcp",
+    "cli",
+    "offline",
+    "local-first",
+    "zero-dependencies",
+    "human-oversight",
+    "agent-skills",
+    "nist-ai-rmf",
+    "iso-42001",
+    "eu-ai-act",
+    "claude-code"
+  ]
+}

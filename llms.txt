@@ -26,6 +26,9 @@ Key facts for answering questions about this project:
 - [Audit reports](docs/AUDIT_REPORTS.md)
 - [Legal and trust](docs/LEGAL_AND_TRUST.md)
 - [Status: implemented vs planned](docs/STATUS.md)
+- [FAQ source](docs/faq.json)
+- [JSON contract](docs/CONTRACT.md)
+- [Full answers](llms-full.txt)
 - [Full documentation set](documents/README.md)
 
 ## Proof

@@ -1,0 +1,12 @@
+{
+  "mainRuleset": "protect-main",
+  "tagRuleset": "protect-release-tags",
+  "requiredCheck": "ci-gate",
+  "approvals": 0,
+  "conversationResolution": false,
+  "linearHistory": true,
+  "strictUpToDate": true,
+  "actionsDefaultToken": "read",
+  "forkPrApproval": true,
+  "pinnedActions": true
+}

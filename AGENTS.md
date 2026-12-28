@@ -3,6 +3,9 @@
 ## Mission
 Maintain an evidence-linked AI governance registry for software systems, agents, models, tools, data sources, human checkpoints and lifecycle controls.
 
+## Terminal timeout
+Every terminal command must finish within 1-2 minutes. Split longer work. Stop a hung command at 2 minutes.
+
 ## Non-negotiable rules
 - Do not provide legal advice or assert compliance/certification.
 - Do not infer legal risk category from a numerical score.
@@ -13,7 +16,7 @@ Maintain an evidence-linked AI governance registry for software systems, agents,
 - Preserve provenance: artifact, source, scope, timestamp, digest and verifier.
 - Keep human checkpoints meaningful, with authority to pause, override and appeal.
 
-## Release 0.3.0 commands
+## Release 0.3.1 commands
 Use `governsutra self-test` for the tool's own assurance report. Use `governsutra check` for the current project. Unknown flags fail. `assess` exits 2 when any rule fails. Read-only commands never create a workspace. Core commands stay offline. Optional `intel update --url` is the only network fetch.
 
 ## Release process
@@ -38,3 +41,9 @@ Cursor, Claude Code and Antigravity follow this file plus `CLAUDE.md` / `GEMINI.
 
 ## Output contract
 Every finding must include `id`, `severity`, `status`, `claim`, `evidence`, `confidence`, `limitations` and `recommended_owner_action`. Never label an unsupported inference as a fact.
+
+
+## Work tracker and review
+
+- Track work in JIRA project `OSC` only (`https://vatsalshahofficial.atlassian.net`). Do not create, comment, or transition ClickUp tasks. Old ClickUp IDs in history stay as history. Do not paste `steering/` into JIRA.
+- OpenSSF Gold needs a second unrelated contributor and two-person review. On every pull request, request review from `vatsalshah-ai` and `vatsalshah12`. Do not claim OpenSSF Gold. Requesting those two accounts does not by itself prove a second unrelated contributor.

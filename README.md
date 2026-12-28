@@ -1,4 +1,4 @@
-# GovernSutra AI
+# GovernSutra AI — local-first AI governance CLI
 
 <p align="center">
   <picture>
@@ -18,11 +18,29 @@
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/shahvatsalofficial/governsutra-ai/badge)](https://scorecard.dev/viewer/?uri=github.com/shahvatsalofficial/governsutra-ai)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18437/badge)](https://www.bestpractices.dev/projects/18437)
 
-GovernSutra AI is an open-source, **local-first AI system governance CLI**. It keeps an inspectable register of your AI systems (intended use, owners, models, tools, MCP servers, data sources, human checkpoints, controls), links each record to real repository artifacts, evaluates ten transparent governance rules, and produces **audit reports in Markdown, HTML and JSON**. No API key, no cloud, no telemetry, zero runtime dependencies.
+GovernSutra AI is an open-source, **local-first AI system governance CLI** for policy checks for AI use. It is for AI product owners, platform maintainers, security reviewers and internal auditors who need an inspectable register of AI systems and audit reports in Markdown, HTML and JSON.
+
+It keeps an inspectable register of your AI systems (intended use, owners, models, tools, MCP servers, data sources, human checkpoints, controls), links each record to real repository artifacts, evaluates ten transparent governance rules, and produces **audit reports in Markdown, HTML and JSON**. No API key, no cloud, no telemetry, zero runtime dependencies. The core path is offline.
+
+## Table of contents
+
+- [Who it is for](#who-it-is-for)
+- [Quick start](#quick-start)
+- [What you get](#what-you-get)
+- [Compare](#compare)
+- [Benchmarks](#benchmarks)
+- [FAQ](#faq)
+- [JSON contract](#json-contract)
+- [How this repo protects itself](#how-this-repo-protects-itself)
+- [Documentation](#documentation)
+
+<p align="center"><img src="docs/brand/png/social-card.png" alt="GovernSutra AI social card" width="600"></p>
 
 Documentation: **<https://shahvatsalofficial.github.io/governsutra-ai/>** · Full docs set: [`documents/`](documents/README.md) · Proof: [`docs/proof/`](docs/proof/README.md) · Created by [Vatsal Shah](https://github.com/shahvatsalofficial)
 
 > **What this is not.** GovernSutra is an engineering review aid. It gives no legal advice, assigns no regulatory category (for example under the EU AI Act), certifies nothing (ISO/IEC 42001, NIST AI RMF and others are *not* "met" by running it), and cannot prove an AI system is safe. Missing or stale evidence is reported as **UNKNOWN**, never as a pass. A named human owner makes every decision. See [Legal and trust](docs/LEGAL_AND_TRUST.md).
+
+Install in one line: `npx governsutra-ai doctor`
 
 ## Who it is for
 
@@ -115,6 +133,148 @@ Mapping packs for NIST AI RMF, ISO/IEC 42001, OECD AI Principles and the EU AI A
 ## Status and roadmap
 
 Implemented and tested: registry, rules, risk indicator, scanner, lockfile parsing, manifests, diff, evidence, audit chain, reports, self-test, project `check`, offline dashboard, read-only MCP server, API, installer. Planned, **not built**: multi-user database storage, SSO/RBAC, signed attestations, YAML manifests. See [STATUS](docs/STATUS.md) and [ROADMAP](ROADMAP.md).
+
+## Compare
+
+Named rivals and where they are stronger live in [`docs/compare.json`](docs/compare.json). Pages: [Compare](https://shahvatsalofficial.github.io/governsutra-ai/compare.html).
+
+## Benchmarks
+
+Recorded proof counts live in [`docs/proof/environment.json`](docs/proof/environment.json). Pages: [Benchmarks](https://shahvatsalofficial.github.io/governsutra-ai/benchmarks.html). These are test and fuzz counts, not a speed contest.
+
+## FAQ
+
+Source: [`docs/faq.json`](docs/faq.json). Updated 2026-12-28.
+
+### What is GovernSutra AI?
+
+GovernSutra AI is a local-first command-line tool that keeps an inspectable register of AI systems, links each record to repository evidence, evaluates ten transparent rules, and writes audit reports in Markdown, HTML and JSON. It needs Node.js 22 or newer and uses zero runtime dependencies. It is not legal advice.
+
+The ten rules are GOV-001 through GOV-010. Missing evidence stays unknown. A named human owner decides.
+
+### Who is GovernSutra AI for?
+
+GovernSutra AI is for AI product owners, platform maintainers, security reviewers, risk owners and internal auditors who need to know which AI systems exist, who owns them, and what evidence supports each claim. It is a local register and review aid. It is not a hosted compliance dashboard and it does not approve a release.
+
+Use it when you already keep system records in JSON or in a repository and want a deterministic check.
+
+### Is GovernSutra AI free?
+
+Yes. GovernSutra AI is free to use, including commercial use, under the Apache-2.0 license. There is no paid tier, no account and no API key. Keep LICENSE and NOTICE when you redistribute. The published package has zero runtime dependencies. Cite the tool with CITATION.cff if you mention it in a paper or a review pack.
+
+The npm package name is governsutra-ai. The CLI binaries are governsutra and governsutra-ai.
+
+### Does GovernSutra AI work offline?
+
+Yes for the core path. Register, assess, scan, check and self-test make no network calls and need no key. Optional intel update with a URL is the only fetch and stays off unless you pass that flag. The local API binds to loopback only. Air-gapped machines can run the CLI from a local install.
+
+CI also runs an offline demo. Network use is limited to documented opt-in commands.
+
+### Does it send my code or data anywhere?
+
+No on the default path. System records, evidence hashes, scan results and reports stay on the machine that runs the CLI. The scan never reads .env values. Optional intel update is the only documented fetch and is opt-in. There is no telemetry and no cloud account. Review a report before you share it, because it can still contain task text.
+
+Secret scan stores fingerprints only. Key-like files cannot be attached as evidence.
+
+### How do I install GovernSutra AI?
+
+You need Node.js 22 or newer. Run npx governsutra-ai doctor, then npx governsutra-ai self-test --out ./governsutra-audit. No global install is required. From a clone, run npm ci with ignore-scripts, then npm test. The same commands work in PowerShell and in a POSIX shell. Windows and Linux are the required CI hosts.
+
+macOS is not a required check. See the user guide for register, assess and report.
+
+### How is it different from the closest rivals?
+
+GovernSutra AI is an offline register and rule check on owner declarations and repository evidence. Hosted policy suites are stronger when you need a multi-user workflow and a vendor dashboard. Fairness toolkits are stronger when you need bias metrics on model outputs. Spreadsheets are stronger when a team already lives in a custom workbook. Use those tools for those jobs.
+
+compare.json records where each named rival is better. This product does not claim a speed win.
+
+### What does GovernSutra AI not do?
+
+It does not give legal advice, assign a regulatory category, certify a standard, or prove that an AI system is safe. It does not run your model. Native execution of the instruction files inside each IDE is not verified. Seals detect edits and are not signatures. A multi-user database, SSO and signed attestations are not built.
+
+Every assessment ends in HUMAN_REVIEW_REQUIRED. A person still decides.
+
+### Does it make me compliant with a law or standard?
+
+No. GovernSutra AI organizes evidence and flags gaps in your own declarations. Mapping packs for named frameworks are informational aids that still need qualified review. The tool never decides whether a law applies or whether you comply. ISO clause text is not reproduced. A green rule is not a certification. A named human owner makes every decision.
+
+Read the legal page before you share a report with an auditor.
+
+### Why is missing evidence reported as unknown?
+
+Missing, stale or unverifiable evidence proves nothing, so the rule stays unknown instead of becoming a pass. That keeps the gap visible to the owner. Expired evidence also becomes unknown. File presence is never treated as verification. A control marked verified without hashed evidence and a named verifier fails the matching rule.
+
+Collect the missing evidence and run assess again.
+
+### Why does every assessment say HUMAN_REVIEW_REQUIRED?
+
+A tool cannot approve a ship. GovernSutra AI prepares a register, rule results and a risk indicator, then stops. A named human owner decides whether to accept a risk, approve an exception, or release a change. An agent approver is rejected. An exception needs a named human, a rationale, a scope and a future expiry. The decision field stays HUMAN_REVIEW_REQUIRED.
+
+Read the recommended owner action on each finding before you close a review.
+
+### How do I use GovernSutra AI in CI?
+
+Run npx governsutra-ai self-test --out out in the job and keep the report as an artifact. assess exits with code 2 when any rule fails. evidence verify exits with code 2 on drift. Core commands stay offline. Do not treat a passing self-test as permission to merge or deploy the change.
+
+See the operations page for the release workflow in this repository.
+
+### What are the GovernSutra AI exit codes?
+
+Exit code 0 means the command finished without a failing rule or drift. Exit code 1 is a usage error or a thrown failure. Exit code 2 means a rule failed, a check failed, or evidence drifted. Scripts should treat any non-zero code as a failed gate unless you document otherwise. The CLI prints JSON when you pass format json.
+
+docs/CONTRACT.md lists the stable JSON fields and the deprecation policy.
+
+### Which JSON fields stay stable?
+
+Assessment JSON keeps schema, systemId, rules, findings, risk, decision and disclaimer. The schema name is governsutra.assessment.v2. Contract tests fail when a required field is removed or renamed. Additive fields may appear in a later minor release. A breaking rename needs a new schema name and a deprecation note. Types ship with the package for editors.
+
+Import the package root to call assessSystem from Node.js 22 or newer.
+
+### What does a repository scan read?
+
+The scan reads allowlisted files only: package manifests, lockfiles, MCP JSON configs, CI workflows and governance manifests. It records JSON pointers and file digests. Results are candidates, not an authoritative inventory. It never reads .env values. Paths outside the root and oversized files are skipped. A person still confirms that a candidate is a real AI system.
+
+See the evidence model for the allowlist and the size cap.
+
+### Are the agents running services?
+
+No. The catalog holds twenty agent role files and twenty-six portable skill files. They are instruction text, not running services. Adapters copy those files into a project for named hosts. Native activation inside each IDE is not verified. Unsupported hosts can still use the CLI and the JSON contracts.
+
+install-ide writes project-local files and refuses to overwrite without force.
+
+### Where do I get help or report a security problem?
+
+Open a GitHub issue for bugs and documentation gaps. Report vulnerabilities through private reporting in SECURITY.md. Do not paste exploit details or live secrets into a public issue. This is a volunteer project, so there is no response SLA. Include the CLI version, the operating system, the Node version and a synthetic reproduction when you can.
+
+Support notes live in SUPPORT.md.
+
+### How do I contribute to GovernSutra AI?
+
+Read CONTRIBUTING.md, run npm test, and open a pull request. Required checks must pass on Windows and Linux. Do not add a runtime dependency. Do not claim more than the tests prove. Keep the core path offline. One pull request should stay focused. Review is requested from the named CODEOWNERS accounts and is not required to merge.
+
+The pull request template lists the commands to run.
+
+### How does this repository protect main?
+
+main accepts changes through a pull request. A single ci-gate check must pass, and the branch must be up to date. History stays linear. Force push and deletion are blocked. Required approvals stay at zero so a solo maintainer is not locked out. Release tags cannot be moved or deleted.
+
+See the How this repo protects itself section in the README.
+
+
+## JSON contract
+
+Assessment JSON keeps `schema`, `systemId`, `rules`, `findings`, `risk`, `decision` and `disclaimer`. Types ship in `packages/index.d.ts`. Exit codes: 0 ok, 1 usage error, 2 rule fail or drift.
+
+```bash
+node -e "import('governsutra-ai').then(m => console.log(m.VERSION))"
+npx governsutra-ai assess --id MY-SYSTEM-1 --format json
+```
+
+See [`docs/CONTRACT.md`](docs/CONTRACT.md).
+
+## How this repo protects itself
+
+`main` takes changes through a pull request. The required check is `ci-gate`. The branch must be up to date. History stays linear. Force push and deletion are blocked. Required approvals stay 0. Ruleset files live in [`.github/rulesets/`](.github/rulesets/).
 
 ## Documentation
 

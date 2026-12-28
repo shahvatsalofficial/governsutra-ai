@@ -19,7 +19,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cli = path.join(root, 'packages/cli/index.mjs');
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'govsut-feat-'));
 const sys = (id, over = {}) => ({ ...structuredClone(sample), id, ...over });
-const run = (args, cwd = root) => spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8' });
+const run = (args, cwd = root) => {
+  const x = spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8', timeout: 45000 });
+  if (x.error) throw x.error;
+  return x;
+};
 const human = { name: 'A. Human', type: 'human' };
 const soon = () => new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
 const ex = (over = {}) => ({ id: 'EX-1', ruleId: 'GOV-006', rationale: 'temporary', scope: 'staging', approver: human, expiresAt: soon(), ...over });
@@ -345,7 +349,8 @@ test('CLI import-manifests and scan on the fixture repository', () => {
 });
 
 test('CLI serve refuses a missing or short token', () => {
-  const x = spawnSync(process.execPath, [cli, 'serve', '--root', temp()], { encoding: 'utf8', env: { ...process.env, GOVSUTRA_TOKEN: 'short' } });
+  const x = spawnSync(process.execPath, [cli, 'serve', '--root', temp()], { encoding: 'utf8', timeout: 15000, env: { ...process.env, GOVSUTRA_TOKEN: 'short' } });
+  if (x.error) throw x.error;
   assert.notEqual(x.status, 0); assert.match(x.stderr, /24 characters/);
 });
 

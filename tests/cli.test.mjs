@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {spawnSync} from 'node:child_process';
 const root=path.resolve('.');const cli=path.join(root,'packages/cli/index.mjs');const temp=()=>fs.mkdtempSync(path.join(os.tmpdir(),'govsut-cli-'));
-function run(args,cwd=root){return spawnSync(process.execPath,[cli,...args],{cwd,encoding:'utf8'});}
+function run(args,cwd=root){const x=spawnSync(process.execPath,[cli,...args],{cwd,encoding:'utf8',timeout:45000});if(x.error)throw x.error;return x;}
 test('CLI initializes and reports doctor status',()=>{const r=temp();let x=run(['init','--root',r]);assert.equal(x.status,0,x.stderr);assert.ok(fs.existsSync(path.join(r,'.governsutra/registry.json')));x=run(['doctor','--root',r]);assert.equal(x.status,0,x.stderr);assert.match(x.stdout,/offlineCore/);});
 test('CLI list without workspace fails and does not create one',()=>{const r=temp();const x=run(['list','--root',r]);assert.notEqual(x.status,0);assert.match(x.stderr,/No GovernSutra workspace/);assert.equal(fs.existsSync(path.join(r,'.governsutra')),false);});
 test('CLI rejects unknown flags',()=>{const x=run(['version','--not-a-flag']);assert.notEqual(x.status,0);assert.match(x.stderr,/Unknown option/);});
