@@ -2,7 +2,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ['documents/**', 'assets/**', 'docs/**', 'llms.txt', 'llms-full.txt', '.github/workflows/pages.yml']
+    paths: ['documents/**', 'assets/**', 'docs/**', 'llms.txt', 'llms-full.txt', 'scripts/indexnow.mjs', 'scripts/site-verification.mjs', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,6 +32,12 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Set up Node for IndexNow (report-only)
+        continue-on-error: true
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
       - name: IndexNow ping (report-only)
         continue-on-error: true
-        run: echo "IndexNow ping is report-only. Owner key is not committed."
+        timeout-minutes: 2
+        run: node scripts/indexnow.mjs

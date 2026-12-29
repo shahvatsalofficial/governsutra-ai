@@ -7,7 +7,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { esc, icon, flow, decision, bars, layers, boundary, tiers, terminal } from './site/diagrams.mjs';
 import { computeRisk } from '../packages/core/index.mjs';
-import { googleMetaTag, loadVerification } from '../scripts/site-verification.mjs';
+import { googleMetaTag, indexNowFile, loadVerification } from '../scripts/site-verification.mjs';
+import { CARD_DIR, cardPath, loadCardKit, renderCard } from '../scripts/share-card.mjs';
 
 const HERE = import.meta.dirname, PROJECT = path.resolve(HERE, '..'), MD = path.join(HERE, 'md'), OUT = path.join(HERE, 'html');
 const SITE = 'https://shahvatsalofficial.github.io/governsutra-ai/', REPO = 'https://github.com/shahvatsalofficial/governsutra-ai';
@@ -23,6 +24,7 @@ const FAQ = rj(path.join(PROJECT, 'docs/faq.json'));
 const COMPARE = rj(path.join(PROJECT, 'docs/compare.json'));
 const VERIFY = loadVerification(PROJECT);
 if (VERIFY.errors.length) throw new Error(VERIFY.errors.join('; '));
+const CARDS = loadCardKit(PROJECT);
 const clip = (s, n) => { const t = String(s ?? ''); return t.length <= n ? t : t.slice(0, n - 1).trimEnd() + '…'; };
 const pageTitle = (title) => {
   const full = title.includes('GovernSutra') ? title : `${title} | GovernSutra AI`;
@@ -179,6 +181,7 @@ const lede = (raw) => raw.split('\n').find((l) => l && !/^(#|\||`|-|>|@@|<!--|\d
 fs.mkdirSync(OUT, { recursive: true });
 for (const c of fs.readdirSync(OUT)) fs.rmSync(path.join(OUT, c), { recursive: true, force: true });
 for (const d of ['md-rendered', 'test-results', 'samples']) fs.rmSync(path.join(HERE, d), { recursive: true, force: true });
+fs.mkdirSync(path.join(OUT, CARD_DIR), { recursive: true });
 fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true }); fs.mkdirSync(path.join(OUT, 'samples/audit'), { recursive: true }); fs.mkdirSync(path.join(OUT, 'test-results'), { recursive: true });
 for (const f of ['site.css', 'site.js']) fs.copyFileSync(path.join(HERE, 'site', f), path.join(OUT, 'assets', f));
 const themeJs = fs.readFileSync(path.join(HERE, 'site/theme.js'), 'utf8').replace(/\/\/.*\n/g, '\n');
@@ -186,6 +189,11 @@ const NAV = [['index.html', 'Home'], ['05-user-guide.html', 'Docs'], ['14-real-w
 const KEYWORDS = 'AI governance, AI inventory, AI risk register, AI audit trail, MCP, model governance, NIST AI RMF, ISO 42001, EU AI Act evidence, responsible AI, agent skills, CLI';
 const faqLd = (items) => ({ '@type': 'FAQPage', mainEntity: items.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.lead } })) });
 const LD = (title, desc, url, extra = []) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'SoftwareApplication', name: 'GovernSutra AI', applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, macOS, Linux (Node.js 22+)', softwareVersion: V.VERSION, license: 'https://www.apache.org/licenses/LICENSE-2.0', url: SITE, codeRepository: REPO, author: { '@type': 'Person', name: 'Vatsal Shah', url: 'https://github.com/shahvatsalofficial' }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: 'Local-first AI system governance CLI with evidence-linked records, ten transparent rules and audit reports in Markdown, HTML and JSON. Not legal advice or a compliance certification.' }, { '@type': 'TechArticle', headline: title, description: desc, url, author: { '@type': 'Person', name: 'Vatsal Shah' }, dateModified: V.DATE }, { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE }, ...(url === SITE ? [] : [{ '@type': 'ListItem', position: 2, name: title, item: url }])] }, ...extra] })}</script>`;
+function shareTags(file, title, desc, url) {
+  const card = cardPath(file);
+  if (file !== 'index.html') fs.writeFileSync(path.join(OUT, card), renderCard(CARDS, title));
+  return `<meta property="og:type" content="website"><meta property="og:site_name" content="GovernSutra AI"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}${card}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${SITE}${card}"><meta name="twitter:image:alt" content="${esc(title)}">`;
+}
 function shell({ file, title, desc, body, cur, landing = false, toc = [], extraLd = [] }) {
   const rel = file.includes('/') ? '../' : '', url = SITE + (file === 'index.html' ? '' : file);
   title = pageTitle(title); desc = clip(desc, 155);
@@ -194,7 +202,7 @@ function shell({ file, title, desc, body, cur, landing = false, toc = [], extraL
   const foot = `<footer class="site"><div class="container"><div class="foot"><div><a class="brand" href="${rel}index.html"><img class="brand-mark brand-mark-light" src="${rel}brand/logo-mark.svg" alt="" width="24" height="24"><img class="brand-mark brand-mark-dark" src="${rel}brand/logo-mark-on-dark.svg" alt="" width="24" height="24">GovernSutra AI</a><p>Know the system. Trace the evidence. Keep humans accountable.</p></div><div><h5>Learn</h5><a href="${rel}05-user-guide.html">User guide</a><a href="${rel}14-real-world-scenarios.html">Real-world scenarios</a><a href="${rel}07-evidence-model-and-rules.html">Evidence and rules</a><a href="${rel}11-roadmap-and-faq.html">FAQ</a></div><div><h5>Trust</h5><a href="${rel}08-test-report.html">Test report</a><a href="${rel}06-security-and-privacy.html">Security</a><a href="${rel}10-legal-and-governance.html">Legal</a><a href="${rel}samples/index.html">Sample reports</a></div><div><h5>Project</h5><a href="${REPO}" rel="noopener">GitHub</a><a href="https://www.npmjs.com/package/governsutra-ai" rel="noopener">npm</a><a href="${REPO}/releases" rel="noopener">Releases</a><a href="${REPO}/issues" rel="noopener">Issues</a></div></div><p class="legal">Apache-2.0 &middot; Created by Vatsal Shah &middot; An engineering review aid: not legal advice, not a compliance determination, not a certification. Built ${V.DATE} from ${V.PASS}/${V.TESTS} tests passing.</p></div></footer>`;
   const tocHtml = toc.length ? `<nav class="toc-r" aria-label="On this page"><strong>On this page</strong>${toc.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join('')}</nav>` : '<div></div>';
   const main = landing ? `<main id="main">${body}</main>` : `<div class="doc">${sidebar}<main class="prose" id="main">${body}</main>${tocHtml}</div>`;
-  return `<!doctype html><html lang="en" data-theme="light" data-theme-choice="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${file === 'index.html' ? googleMetaTag(VERIFY.googleMeta) : ''}<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}"><link rel="icon" href="${rel}brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="${rel}brand/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="${rel}brand/apple-touch-icon-180.png"><link rel="manifest" href="${rel}manifest.webmanifest"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#5B2C83"><meta property="og:type" content="website"><meta property="og:site_name" content="GovernSutra AI"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}brand/social-card.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:image" content="${SITE}brand/social-card.png"><meta name="author" content="Vatsal Shah"><meta name="keywords" content="${KEYWORDS}"><script>${themeJs}</script><link rel="stylesheet" href="${rel}assets/site.css">${LD(title, desc, url, extraLd)}</head><body${landing ? ' class="landing"' : ''}><a class="skip" href="#main">Skip to content</a>${nav}${landing ? `<div class="doc">${sidebar}</div>` : ''}${main}${landing ? '' : '<div class="page-foot">An engineering review aid: not legal advice, not a compliance determination, not a certification.</div>'}${foot}<script src="${rel}assets/site.js" defer></script></body></html>`;
+  return `<!doctype html><html lang="en" data-theme="light" data-theme-choice="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${file === 'index.html' ? googleMetaTag(VERIFY.googleMeta) : ''}<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}"><link rel="icon" href="${rel}brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="${rel}brand/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="${rel}brand/apple-touch-icon-180.png"><link rel="manifest" href="${rel}manifest.webmanifest"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#5B2C83">${shareTags(file, title, desc, url)}<meta name="author" content="Vatsal Shah"><meta name="keywords" content="${KEYWORDS}"><script>${themeJs}</script><link rel="stylesheet" href="${rel}assets/site.css">${LD(title, desc, url, extraLd)}</head><body${landing ? ' class="landing"' : ''}><a class="skip" href="#main">Skip to content</a>${nav}${landing ? `<div class="doc">${sidebar}</div>` : ''}${main}${landing ? '' : '<div class="page-foot">An engineering review aid: not legal advice, not a compliance determination, not a certification.</div>'}${foot}<script src="${rel}assets/site.js" defer></script></body></html>`;
 }
 
 // doc pages
@@ -247,9 +255,17 @@ fs.copyFileSync(path.join(PROJECT, 'llms.txt'), path.join(OUT, 'llms.txt'));
 if (fs.existsSync(path.join(PROJECT, 'llms-full.txt'))) fs.copyFileSync(path.join(PROJECT, 'llms-full.txt'), path.join(OUT, 'llms-full.txt'));
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 fs.copyFileSync(path.join(VERIFY.dir, VERIFY.googleFile), path.join(OUT, VERIFY.googleFile));
+fs.writeFileSync(path.join(OUT, indexNowFile(VERIFY.indexNowKey)), VERIFY.indexNowKey);
 fs.mkdirSync(path.join(OUT, 'brand'), { recursive: true });
 for (const f of fs.readdirSync(path.join(PROJECT, 'assets/brand'))) fs.copyFileSync(path.join(PROJECT, 'assets/brand', f), path.join(OUT, 'brand', f));
-fs.copyFileSync(path.join(PROJECT, 'docs/brand/brand-kit.html'), path.join(OUT, 'brand.html'));
+{
+  const kit = fs.readFileSync(path.join(PROJECT, 'docs/brand/brand-kit.html'), 'utf8');
+  const title = kit.match(/<title>([^<]+)<\/title>/)[1];
+  const desc = 'GovernSutra AI logo, colours, wordmark and usage rules, with SVG, PNG and JPEG downloads for light and dark themes.';
+  const url = SITE + 'brand.html';
+  const head = `<meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}"><link rel="icon" href="brand/favicon.svg" type="image/svg+xml">${shareTags('brand.html', title, desc, url)}${LD(title, desc, url)}`;
+  fs.writeFileSync(path.join(OUT, 'brand.html'), kit.replace('</head>', () => `${head}</head>`).replace('<main>', '<main><p><a href="index.html">Home</a> / Brand</p>'));
+}
 for (const extra of ['brand-tokens.css', 'brand-tokens.json', 'favicon.ico']) {
   const src = path.join(PROJECT, 'docs/brand', extra);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(OUT, extra));

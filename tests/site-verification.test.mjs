@@ -5,16 +5,21 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { VERIFICATION_DIR, checkBuiltVerification, googleMetaTag, loadVerification } from '../scripts/site-verification.mjs';
+import { BING_IMPORT, VERIFICATION_DIR, checkBuiltVerification, googleMetaTag, indexNowFile, loadVerification } from '../scripts/site-verification.mjs';
 import { checkSeo } from '../scripts/check-seo.mjs';
+import { ENDPOINT, SITE, indexNowBody, ping } from '../scripts/indexnow.mjs';
+import { checkSeoLive, lighthouseNotes, main as liveMain } from '../scripts/check-seo-live.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = 'google0123456789abcdef.html';
 const META = 'fixture-verification-token-0000';
+const KEY = '0123456789abcdef0123456789abcdef';
 const BODY = `google-site-verification: ${FILE}`;
+const GOOD = { googleMeta: META, googleFile: FILE, bing: BING_IMPORT, indexNowKey: KEY };
 
-function fixture(config = { googleMeta: META, googleFile: FILE }, body = BODY) {
+function fixture(config = GOOD, body = BODY) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'govsut-verify-'));
   const src = path.join(dir, VERIFICATION_DIR);
   const out = path.join(dir, 'documents/html');
@@ -24,10 +29,12 @@ function fixture(config = { googleMeta: META, googleFile: FILE }, body = BODY) {
   if (body !== null) fs.writeFileSync(path.join(src, FILE), body);
   return { dir, src, out };
 }
+const cleanup = (f) => fs.rmSync(f.dir, { recursive: true, force: true });
 
-test('committed Google verification is on the built Pages site', () => {
+test('committed Google, Bing and IndexNow verification is on the built Pages site', () => {
   const v = loadVerification(root);
   assert.deepEqual(v.errors, []);
+  assert.equal(v.bing, BING_IMPORT);
   const html = path.join(root, 'documents/html');
   assert.deepEqual(checkBuiltVerification(root, html, fs.readFileSync(path.join(html, 'index.html'), 'utf8')), []);
   assert.ok(!fs.readFileSync(path.join(html, 'sitemap.xml'), 'utf8').includes(v.googleFile));
@@ -38,29 +45,106 @@ test('planted bad verification sources fail', () => {
   const cases = [
     ['{', BODY, 'not valid JSON'],
     ['null', BODY, 'invalid googleMeta'],
-    [{ googleMeta: '"><script>', googleFile: FILE }, BODY, 'invalid googleMeta'],
-    [{ googleMeta: META, googleFile: '../index.html' }, BODY, 'invalid googleFile'],
-    [{ googleMeta: META }, BODY, 'invalid googleFile'],
-    [{ googleMeta: META, googleFile: FILE }, null, 'missing'],
-    [{ googleMeta: META, googleFile: FILE }, 'wrong', 'does not match'],
+    [{ ...GOOD, googleMeta: '"><script>' }, BODY, 'invalid googleMeta'],
+    [{ ...GOOD, googleFile: '../index.html' }, BODY, 'invalid googleFile'],
+    [{ ...GOOD, googleFile: undefined }, BODY, 'invalid googleFile'],
+    [GOOD, null, 'missing'],
+    [GOOD, 'wrong', 'does not match'],
+    [{ ...GOOD, bing: undefined }, BODY, 'bing verification'],
+    [{ ...GOOD, indexNowKey: '../../etc' }, BODY, 'invalid indexNowKey'],
+    [{ ...GOOD, indexNowKey: 42 }, BODY, 'invalid indexNowKey'],
   ];
   for (const [config, body, expected] of cases) {
     const f = fixture(config, body);
     const errors = checkBuiltVerification(f.dir, f.out, '');
     assert.ok(errors.some((e) => e.includes(expected)), `${expected}: ${errors.join(', ')}`);
-    fs.rmSync(f.dir, { recursive: true, force: true });
+    cleanup(f);
   }
 });
 
 test('planted missing built verification fails', () => {
   const f = fixture();
   const home = `<html><head>${googleMetaTag(META)}</head><body></body></html>`;
-  assert.equal(checkBuiltVerification(f.dir, f.out, `<html><head></head><body>${googleMetaTag(META)}</body></html>`).length, 2);
+  assert.equal(checkBuiltVerification(f.dir, f.out, `<html><head></head><body>${googleMetaTag(META)}</body></html>`).length, 3);
+  fs.writeFileSync(path.join(f.out, indexNowFile(KEY)), 'stale');
   fs.writeFileSync(path.join(f.out, FILE), 'stale');
-  assert.deepEqual(checkBuiltVerification(f.dir, f.out, home), [`Pages root missing ${FILE}`]);
+  assert.deepEqual(checkBuiltVerification(f.dir, f.out, home), [`Pages root missing ${FILE}`, 'Pages root missing IndexNow key file']);
   fs.writeFileSync(path.join(f.out, FILE), BODY);
+  fs.writeFileSync(path.join(f.out, indexNowFile(KEY)), KEY);
   assert.deepEqual(checkBuiltVerification(f.dir, f.out, home), []);
   fs.rmSync(path.join(f.src, 'verification.json'));
   assert.ok(loadVerification(f.dir).errors[0].includes('verification.json'));
-  fs.rmSync(f.dir, { recursive: true, force: true });
+  cleanup(f);
+});
+
+test('IndexNow posts the sitemap URLs with the public key', async () => {
+  const f = fixture();
+  fs.writeFileSync(path.join(f.out, 'sitemap.xml'), `<urlset><loc>${SITE}</loc><loc>https://example.invalid/</loc><loc>${SITE}brand.html</loc></urlset>`);
+  assert.deepEqual(indexNowBody(f.dir), { host: 'shahvatsalofficial.github.io', key: KEY, keyLocation: `${SITE}${KEY}.txt`, urlList: [SITE, `${SITE}brand.html`] });
+  let sent;
+  const reply = (status) => async (url, init) => { sent = { url, init }; return { status }; };
+  assert.equal((await ping(f.dir, { fetchImpl: reply(200) })).ok, true);
+  assert.equal(sent.url, ENDPOINT);
+  assert.equal(JSON.parse(sent.init.body).key, KEY);
+  assert.equal((await ping(f.dir, { fetchImpl: reply(202) })).ok, true);
+  const rejected = await ping(f.dir, { fetchImpl: reply(403) });
+  assert.equal(rejected.ok, false);
+  assert.match(rejected.message, /HTTP 403/);
+  assert.match((await ping(f.dir, { fetchImpl: async () => { throw new Error('offline'); } })).message, /offline/);
+  assert.match((await ping(f.dir, { fetchImpl: async () => { throw 'down'; } })).message, /down/);
+  assert.equal((await ping(f.dir, { dryRun: true })).body.urlList.length, 2);
+  fs.writeFileSync(path.join(f.out, 'sitemap.xml'), '<urlset></urlset>');
+  assert.match((await ping(f.dir)).message, /no URLs/);
+  fs.rmSync(path.join(f.src, 'verification.json'));
+  assert.match((await ping(f.dir)).message, /verification\.json/);
+  cleanup(f);
+});
+
+test('IndexNow CLI dry run exits 0 and Pages runs it after deploy as report-only', () => {
+  const r = spawnSync(process.execPath, [path.join(root, 'scripts/indexnow.mjs'), '--dry-run'], { encoding: 'utf8', timeout: 30000 });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /IndexNow dry run: \d+ URLs/);
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/pages.yml'), 'utf8');
+  const step = workflow.slice(workflow.indexOf('actions/deploy-pages'));
+  assert.match(step, /IndexNow ping \(report-only\)\n\s+continue-on-error: true\n[\s\S]*run: node scripts\/indexnow\.mjs/);
+});
+
+test('live SEO check reports missing verification without failing', async () => {
+  const f = fixture();
+  const pages = { [SITE]: googleMetaTag(META), [SITE + FILE]: BODY, [`${SITE}${KEY}.txt`]: KEY };
+  const serve = (map) => async (url) => ({ ok: url in map, text: async () => map[url] });
+  assert.deepEqual(await checkSeoLive(f.dir, serve(pages)), []);
+  assert.equal((await checkSeoLive(f.dir, serve({}))).length, 3);
+  assert.equal((await checkSeoLive(f.dir, async () => { throw new Error('offline'); })).length, 6);
+  assert.match((await checkSeoLive(f.dir, async () => { throw 'down'; }))[0], /down/);
+
+  const report = path.join(f.dir, 'report.txt');
+  assert.deepEqual(await liveMain([`--out=${report}`], f.dir, serve(pages)), []);
+  assert.equal(fs.readFileSync(report, 'utf8'), '');
+  assert.equal((await liveMain([], f.dir, serve({}))).length, 3);
+
+  const lh = path.join(f.dir, 'lh.json');
+  const scores = (s) => JSON.stringify({ categories: Object.fromEntries(['performance', 'accessibility', 'best-practices', 'seo'].map((id) => [id, { score: s }])) });
+  fs.writeFileSync(lh, scores(1));
+  assert.deepEqual(await liveMain([`--lighthouse=${lh}`, `--report=${report}`]), []);
+  fs.writeFileSync(lh, scores(0.5));
+  fs.writeFileSync(report, 'earlier');
+  assert.equal((await liveMain([`--lighthouse=${lh}`, `--report=${report}`])).length, 5);
+  assert.match(fs.readFileSync(report, 'utf8'), /^- earlier\n- Lighthouse performance is 50/);
+  fs.writeFileSync(lh, '{}');
+  assert.equal(lighthouseNotes(lh).length, 4);
+  fs.writeFileSync(lh, '{');
+  assert.deepEqual(lighthouseNotes(lh), ['Lighthouse report is not valid JSON']);
+  const fresh = path.join(f.dir, 'fresh.txt');
+  assert.deepEqual(await liveMain([`--report=${fresh}`]), ['Lighthouse report was not produced']);
+  const cli = spawnSync(process.execPath, [path.join(root, 'scripts/check-seo-live.mjs'), `--report=${fresh}`], { encoding: 'utf8', timeout: 30000 });
+  assert.equal(cli.status, 0, cli.stderr);
+  fs.writeFileSync(lh, scores(1));
+  fs.rmSync(fresh);
+  const clean = spawnSync(process.execPath, [path.join(root, 'scripts/check-seo-live.mjs'), `--lighthouse=${lh}`, `--report=${fresh}`], { encoding: 'utf8', timeout: 30000 });
+  assert.match(clean.stdout, /nothing to report/);
+
+  fs.rmSync(path.join(f.src, 'verification.json'));
+  assert.match((await checkSeoLive(f.dir))[0], /verification\.json/);
+  cleanup(f);
 });

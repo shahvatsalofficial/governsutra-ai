@@ -13,9 +13,15 @@ The live GitHub card check is report-only.
 
 Google Search Console verification is committed in `documents/site/verification/`. `npm run docs:build` puts the `google-site-verification` meta tag in the home page `<head>` and copies the Google verification file to the Pages root. `scripts/check-seo.mjs` fails when either is missing. Keep both in place so the site stays verified.
 
-Bing verification still needs the owner's `BingSiteAuth.xml`. Do not commit a fake token. `scripts/check-seo-live.mjs` reports missing live verification and never fails a deploy.
+Bing Webmaster Tools verified the site through its Google Search Console import, so no `BingSiteAuth.xml` is committed. `verification.json` records this as `"bing": "imported-from-google"`, and `scripts/check-seo.mjs` fails when that entry is missing. The Google verification above keeps Bing verified.
 
-IndexNow ping after deploy is report-only and never fails a deploy.
+The IndexNow key is in `verification.json`. It is public by design. `npm run docs:build` writes `<key>.txt` to the Pages root, and the Pages workflow runs `scripts/indexnow.mjs` after each deploy to submit the sitemap URLs. The ping is report-only and never fails a deploy. Preview it with `node scripts/indexnow.mjs --dry-run`.
+
+The weekly SEO live workflow checks the live verification files and Lighthouse scores. It opens or updates one `SEO live report` issue when something is missing or a score is below 90, and never fails a pull request.
+
+## Share cards
+
+`npm run docs:build` renders one 1200x630 PNG per page into `documents/html/cards/` from `documents/site/cards/`. The home page keeps `brand/social-card.png`. `scripts/check-seo.mjs` fails when a page's `og:image` or `twitter:image` is not its own card.
 
 ## Ruleset apply
 
