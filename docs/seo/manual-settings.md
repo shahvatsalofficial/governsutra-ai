@@ -11,7 +11,9 @@ The live GitHub card check is report-only.
 
 ## Search Console and Bing
 
-Search Console and Bing verification need owner tokens. Do not commit a fake token. After the owner adds a property, commit the verification file they download (`google*.html` and `BingSiteAuth.xml` on the Pages root). `scripts/check-seo-live.mjs` reports missing live files and never fails a deploy.
+Google Search Console verification is committed in `documents/site/verification/`. `npm run docs:build` puts the `google-site-verification` meta tag in the home page `<head>` and copies the Google verification file to the Pages root. `scripts/check-seo.mjs` fails when either is missing. Keep both in place so the site stays verified.
+
+Bing verification still needs the owner's `BingSiteAuth.xml`. Do not commit a fake token. `scripts/check-seo-live.mjs` reports missing live verification and never fails a deploy.
 
 IndexNow ping after deploy is report-only and never fails a deploy.
 
