@@ -15,7 +15,7 @@ Google Search Console verification is committed in `documents/site/verification/
 
 Bing Webmaster Tools verified the site through its Google Search Console import, so no `BingSiteAuth.xml` is committed. `verification.json` records this as `"bing": "imported-from-google"`, and `scripts/check-seo.mjs` fails when that entry is missing. The Google verification above keeps Bing verified.
 
-The IndexNow key is in `verification.json`. It is public by design. `npm run docs:build` writes `<key>.txt` to the Pages root, and the Pages workflow runs `scripts/indexnow.mjs` after each deploy to submit the sitemap URLs. The ping is report-only and never fails a deploy. Preview it with `node scripts/indexnow.mjs --dry-run`.
+The IndexNow key is in `verification.json`. It is public by design. `npm run docs:build` writes `<key>.txt` to the Pages root, and the Pages workflow runs `scripts/indexnow.mjs` after each deploy. It reads the live `sitemap.xml` and `site-verification.json` and submits those URLs. The ping is report-only and never fails a deploy. Preview it with `node scripts/indexnow.mjs --dry-run`.
 
 The weekly SEO live workflow checks the live verification files and Lighthouse scores. It opens or updates one `SEO live report` issue when something is missing or a score is below 90, and never fails a pull request.
 

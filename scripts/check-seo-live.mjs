@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { googleMetaTag, indexNowFile, loadVerification } from './site-verification.mjs';
+import { MANIFEST, googleMetaTag, indexNowFile, loadVerification, manifestText, parseVerification } from './site-verification.mjs';
 
 const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://shahvatsalofficial.github.io/governsutra-ai/';
@@ -15,18 +15,20 @@ export async function checkSeoLive(root, fetchImpl = fetch) {
   const v = loadVerification(root);
   if (v.errors.length) return [...v.errors];
   const notes = [];
-  const get = async (url) => {
+  const get = async (file) => {
     try {
-      const res = await fetchImpl(url, { redirect: 'follow', signal: AbortSignal.timeout(15000) });
+      const res = await fetchImpl(SITE + file, { redirect: 'follow', signal: AbortSignal.timeout(15000) });
       return res.ok ? await res.text() : '';
     } catch (err) {
-      notes.push(`${url}: ${err instanceof Error ? err.message : String(err)}`);
+      notes.push(`${SITE}${file}: ${err instanceof Error ? err.message : String(err)}`);
       return '';
     }
   };
-  if (!(await get(SITE)).includes(googleMetaTag(v.googleMeta))) notes.push('Google Search Console meta tag is not on the live home page');
-  if (!(await get(SITE + v.googleFile)).includes(v.googleFile)) notes.push('Google Search Console verification file is not on the live Pages root');
-  if ((await get(SITE + indexNowFile(v.indexNowKey))).trim() !== v.indexNowKey) notes.push('IndexNow key file is not on the live Pages root');
+  const live = parseVerification(await get(MANIFEST));
+  if (!live || manifestText(live) !== manifestText(v)) return [...notes, `${MANIFEST} on the live Pages root does not match the repository`];
+  if (!(await get('')).includes(googleMetaTag(v.googleMeta))) notes.push('Google Search Console meta tag is not on the live home page');
+  if (!(await get(live.googleFile)).includes(v.googleFile)) notes.push('Google Search Console verification file is not on the live Pages root');
+  if ((await get(indexNowFile(live.indexNowKey))).trim() !== v.indexNowKey) notes.push('IndexNow key file is not on the live Pages root');
   return notes;
 }
 
@@ -45,11 +47,15 @@ export function lighthouseNotes(file) {
   }
 }
 
+const readOr = (file) => {
+  try { return readFileSync(file, 'utf8'); } catch { return ''; }
+};
+
 export async function main(args, root = DEFAULT_ROOT, fetchImpl = fetch) {
   const arg = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
   const report = arg('report');
   if (report) {
-    const earlier = existsSync(report) ? readFileSync(report, 'utf8').split('\n').filter(Boolean) : [];
+    const earlier = readOr(report).split('\n').filter(Boolean);
     const notes = [...earlier, ...lighthouseNotes(arg('lighthouse') ?? '')];
     writeFileSync(report, notes.map((n) => `- ${n}`).join('\n'));
     return notes;

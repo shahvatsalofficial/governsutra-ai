@@ -7,7 +7,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { esc, icon, flow, decision, bars, layers, boundary, tiers, terminal } from './site/diagrams.mjs';
 import { computeRisk } from '../packages/core/index.mjs';
-import { googleMetaTag, indexNowFile, loadVerification } from '../scripts/site-verification.mjs';
+import { MANIFEST, googleMetaTag, indexNowFile, loadVerification, manifestText } from '../scripts/site-verification.mjs';
 import { CARD_DIR, cardPath, loadCardKit, renderCard } from '../scripts/share-card.mjs';
 
 const HERE = import.meta.dirname, PROJECT = path.resolve(HERE, '..'), MD = path.join(HERE, 'md'), OUT = path.join(HERE, 'html');
@@ -256,6 +256,7 @@ if (fs.existsSync(path.join(PROJECT, 'llms-full.txt'))) fs.copyFileSync(path.joi
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 fs.copyFileSync(path.join(VERIFY.dir, VERIFY.googleFile), path.join(OUT, VERIFY.googleFile));
 fs.writeFileSync(path.join(OUT, indexNowFile(VERIFY.indexNowKey)), VERIFY.indexNowKey);
+fs.writeFileSync(path.join(OUT, MANIFEST), manifestText(VERIFY));
 fs.mkdirSync(path.join(OUT, 'brand'), { recursive: true });
 for (const f of fs.readdirSync(path.join(PROJECT, 'assets/brand'))) fs.copyFileSync(path.join(PROJECT, 'assets/brand', f), path.join(OUT, 'brand', f));
 {

@@ -7,9 +7,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { BING_IMPORT, VERIFICATION_DIR, checkBuiltVerification, googleMetaTag, indexNowFile, loadVerification } from '../scripts/site-verification.mjs';
+import { BING_IMPORT, MANIFEST, VERIFICATION_DIR, checkBuiltVerification, googleMetaTag, indexNowFile, loadVerification, manifestText, parseVerification } from '../scripts/site-verification.mjs';
 import { checkSeo } from '../scripts/check-seo.mjs';
-import { ENDPOINT, SITE, indexNowBody, ping } from '../scripts/indexnow.mjs';
+import { ENDPOINT, SITE, indexNowBody, main as indexNowMain, ping } from '../scripts/indexnow.mjs';
 import { checkSeoLive, lighthouseNotes, main as liveMain } from '../scripts/check-seo-live.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -65,38 +65,48 @@ test('planted bad verification sources fail', () => {
 test('planted missing built verification fails', () => {
   const f = fixture();
   const home = `<html><head>${googleMetaTag(META)}</head><body></body></html>`;
-  assert.equal(checkBuiltVerification(f.dir, f.out, `<html><head></head><body>${googleMetaTag(META)}</body></html>`).length, 3);
+  assert.equal(checkBuiltVerification(f.dir, f.out, `<html><head></head><body>${googleMetaTag(META)}</body></html>`).length, 4);
   fs.writeFileSync(path.join(f.out, indexNowFile(KEY)), 'stale');
+  fs.writeFileSync(path.join(f.out, MANIFEST), 'stale');
   fs.writeFileSync(path.join(f.out, FILE), 'stale');
-  assert.deepEqual(checkBuiltVerification(f.dir, f.out, home), [`Pages root missing ${FILE}`, 'Pages root missing IndexNow key file']);
+  assert.deepEqual(checkBuiltVerification(f.dir, f.out, home), [`Pages root missing ${FILE}`, 'Pages root missing IndexNow key file', `Pages root missing ${MANIFEST}`]);
   fs.writeFileSync(path.join(f.out, FILE), BODY);
   fs.writeFileSync(path.join(f.out, indexNowFile(KEY)), KEY);
+  fs.writeFileSync(path.join(f.out, MANIFEST), manifestText(GOOD));
   assert.deepEqual(checkBuiltVerification(f.dir, f.out, home), []);
   fs.rmSync(path.join(f.src, 'verification.json'));
   assert.ok(loadVerification(f.dir).errors[0].includes('verification.json'));
   cleanup(f);
 });
 
-test('IndexNow posts the sitemap URLs with the public key', async () => {
-  const f = fixture();
-  fs.writeFileSync(path.join(f.out, 'sitemap.xml'), `<urlset><loc>${SITE}</loc><loc>https://example.invalid/</loc><loc>${SITE}brand.html</loc></urlset>`);
-  assert.deepEqual(indexNowBody(f.dir), { host: 'shahvatsalofficial.github.io', key: KEY, keyLocation: `${SITE}${KEY}.txt`, urlList: [SITE, `${SITE}brand.html`] });
+test('planted bad public verification manifests are rejected', () => {
+  assert.deepEqual(parseVerification(manifestText(GOOD)), { googleMeta: META, googleFile: FILE, indexNowKey: KEY });
+  for (const bad of ['{', 'null', JSON.stringify({ ...GOOD, googleMeta: '<' }), JSON.stringify({ ...GOOD, googleFile: 1 }), JSON.stringify({ ...GOOD, googleFile: 'x' }), JSON.stringify({ ...GOOD, indexNowKey: 1 }), JSON.stringify({ ...GOOD, indexNowKey: 'x' })]) {
+    assert.equal(parseVerification(bad), null, bad);
+  }
+});
+
+test('IndexNow posts the live sitemap URLs with the public key', async () => {
+  const sitemap = `<urlset><loc>${SITE}</loc><loc>https://example.invalid/</loc><loc>${SITE}brand.html</loc></urlset>`;
+  const manifest = manifestText(GOOD);
+  assert.deepEqual(indexNowBody(manifest, sitemap), { host: 'shahvatsalofficial.github.io', key: KEY, keyLocation: `${SITE}${KEY}.txt`, urlList: [SITE, `${SITE}brand.html`] });
+  assert.throws(() => indexNowBody('{}', sitemap), /invalid/);
+  assert.throws(() => indexNowBody(manifest, '<urlset></urlset>'), /no URLs/);
   let sent;
-  const reply = (status) => async (url, init) => { sent = { url, init }; return { status }; };
-  assert.equal((await ping(f.dir, { fetchImpl: reply(200) })).ok, true);
-  assert.equal(sent.url, ENDPOINT);
-  assert.equal(JSON.parse(sent.init.body).key, KEY);
-  assert.equal((await ping(f.dir, { fetchImpl: reply(202) })).ok, true);
-  const rejected = await ping(f.dir, { fetchImpl: reply(403) });
+  const site = (status, pages = { [SITE + MANIFEST]: manifest, [`${SITE}sitemap.xml`]: sitemap }) => async (url, init) => {
+    if (url === ENDPOINT) { sent = init; return { status }; }
+    return { ok: url in pages, status: 404, text: async () => pages[url] };
+  };
+  assert.equal((await ping(site(200))).ok, true);
+  assert.equal(JSON.parse(sent.body).key, KEY);
+  assert.equal((await indexNowMain([], site(202))).ok, true);
+  const rejected = await ping(site(403));
   assert.equal(rejected.ok, false);
   assert.match(rejected.message, /HTTP 403/);
-  assert.match((await ping(f.dir, { fetchImpl: async () => { throw new Error('offline'); } })).message, /offline/);
-  assert.match((await ping(f.dir, { fetchImpl: async () => { throw 'down'; } })).message, /down/);
-  assert.equal((await ping(f.dir, { dryRun: true })).body.urlList.length, 2);
-  fs.writeFileSync(path.join(f.out, 'sitemap.xml'), '<urlset></urlset>');
-  assert.match((await ping(f.dir)).message, /no URLs/);
-  fs.rmSync(path.join(f.src, 'verification.json'));
-  assert.match((await ping(f.dir)).message, /verification\.json/);
+  assert.match((await ping(site(200, {}))).message, /HTTP 404/);
+  assert.match((await ping(async () => { throw 'down'; })).message, /down/);
+  const f = fixture();
+  assert.match((await indexNowMain(['--dry-run'], undefined, f.dir)).message, /skipped/);
   cleanup(f);
 });
 
@@ -111,17 +121,20 @@ test('IndexNow CLI dry run exits 0 and Pages runs it after deploy as report-only
 
 test('live SEO check reports missing verification without failing', async () => {
   const f = fixture();
-  const pages = { [SITE]: googleMetaTag(META), [SITE + FILE]: BODY, [`${SITE}${KEY}.txt`]: KEY };
+  const only = { [SITE + MANIFEST]: manifestText(GOOD) };
+  const pages = { ...only, [SITE]: googleMetaTag(META), [SITE + FILE]: BODY, [`${SITE}${KEY}.txt`]: KEY };
   const serve = (map) => async (url) => ({ ok: url in map, text: async () => map[url] });
   assert.deepEqual(await checkSeoLive(f.dir, serve(pages)), []);
-  assert.equal((await checkSeoLive(f.dir, serve({}))).length, 3);
-  assert.equal((await checkSeoLive(f.dir, async () => { throw new Error('offline'); })).length, 6);
+  assert.equal((await checkSeoLive(f.dir, serve(only))).length, 3);
+  assert.match((await checkSeoLive(f.dir, serve({})))[0], /does not match/);
+  assert.match((await checkSeoLive(f.dir, serve({ [SITE + MANIFEST]: manifestText({ ...GOOD, indexNowKey: 'f'.repeat(32) }) })))[0], /does not match/);
+  assert.equal((await checkSeoLive(f.dir, async () => { throw new Error('offline'); })).length, 2);
   assert.match((await checkSeoLive(f.dir, async () => { throw 'down'; }))[0], /down/);
 
   const report = path.join(f.dir, 'report.txt');
   assert.deepEqual(await liveMain([`--out=${report}`], f.dir, serve(pages)), []);
   assert.equal(fs.readFileSync(report, 'utf8'), '');
-  assert.equal((await liveMain([], f.dir, serve({}))).length, 3);
+  assert.equal((await liveMain([], f.dir, serve(only))).length, 3);
 
   const lh = path.join(f.dir, 'lh.json');
   const scores = (s) => JSON.stringify({ categories: Object.fromEntries(['performance', 'accessibility', 'best-practices', 'seo'].map((id) => [id, { score: s }])) });
