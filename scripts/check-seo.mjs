@@ -4,6 +4,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkBuiltVerification, loadVerification } from './site-verification.mjs';
 
 const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://shahvatsalofficial.github.io/governsutra-ai/';
@@ -45,9 +46,13 @@ export function checkSeo(root = DEFAULT_ROOT) {
     }
   }
 
+  const verification = loadVerification(ROOT);
+  const verificationFile = verification.errors.length ? '' : verification.googleFile;
+  errors.push(...checkBuiltVerification(ROOT, HTML, home));
+
   for (const file of pages) {
     const name = relative(HTML, file).replaceAll('\\', '/');
-    if (name === 'brand.html' || name.startsWith('samples/audit/') || name.startsWith('samples/demo/')) continue;
+    if (name === verificationFile || name === 'brand.html' || name.startsWith('samples/audit/') || name.startsWith('samples/demo/')) continue;
     const html = readFileSync(file, 'utf8');
     const title = decode(/<title>([^<]*)<\/title>/.exec(html)?.[1] ?? '');
     const desc = decode(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '');

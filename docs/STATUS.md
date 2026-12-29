@@ -25,6 +25,7 @@ Status vocabulary: `implemented` = code exists and tests cover it; `planned` = d
 | Scorecard floor 7.8, ClusterFuzzLite target, signed GitHub release tarball workflow, provenance writer | `tests/scorecard-floor.test.mjs`, `tests/write-intoto.test.mjs`, `docs/scorecard.md` |
 | ESLint recommended plus strict checks; CI fails on any warning | `eslint.config.js`, `npm run lint`, CI job `lint` |
 | FAQ source, AEO/SEO checks, compare page, JSON contract and types, committed rulesets, `ci-gate` | `docs/faq.json`, `scripts/check-aeo.mjs`, `scripts/check-seo.mjs`, `scripts/check-contract.mjs`, `.github/rulesets/main.json` |
+| Google Search Console verification on Pages | `documents/site/verification/`, `scripts/site-verification.mjs`, `tests/site-verification.test.mjs` |
 | Headless visual contract: 390/1440, light/dark, axe, overflow | `scripts/visual-browser.mjs`, `.github/workflows/visual.yml` |
 
 Run `npm ci --ignore-scripts --no-audit --no-fund`, `npm run lint`, `npm test`, `npm run coverage` and `npm run proof` to reproduce. Recorded numbers: [`docs/proof/environment.json`](proof/environment.json).
