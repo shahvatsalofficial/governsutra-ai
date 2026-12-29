@@ -21,6 +21,31 @@ function walk(dir, acc = []) {
   return acc;
 }
 
+export function checkSitemap(htmlDir, sitemap) {
+  const errors = [];
+  if (!sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">') || !sitemap.trimEnd().endsWith('</urlset>')) errors.push('sitemap.xml is not a sitemap urlset');
+  for (const [, date] of sitemap.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) errors.push(`sitemap.xml invalid lastmod ${date}`);
+  }
+  const seen = new Set();
+  for (const [, loc] of sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)) {
+    if (seen.has(loc)) errors.push(`sitemap.xml duplicate ${loc}`);
+    seen.add(loc);
+    const file = loc.slice(SITE.length) || 'index.html';
+    if (!loc.startsWith(SITE) || file.includes('..') || !existsSync(join(htmlDir, file))) errors.push(`sitemap.xml lists missing page ${loc}`);
+  }
+  if (!seen.size) errors.push('sitemap.xml lists no pages');
+  return errors;
+}
+
+export function checkSitemapLinks(name, html) {
+  const href = name.includes('/') ? '../sitemap.xml' : 'sitemap.xml';
+  const errors = [];
+  if (!html.includes(`<link rel="sitemap" type="application/xml" title="Sitemap" href="${href}">`)) errors.push(`${name}: missing sitemap head link`);
+  if (!html.includes(`<a href="${href}">sitemap.xml</a>`)) errors.push(`${name}: missing visible sitemap.xml link`);
+  return errors;
+}
+
 export function checkSeo(root = DEFAULT_ROOT) {
   const ROOT = resolve(root);
   const HTML = join(ROOT, 'documents/html');
@@ -32,11 +57,13 @@ export function checkSeo(root = DEFAULT_ROOT) {
   const pages = walk(HTML);
   const sitemap = existsSync(join(HTML, 'sitemap.xml')) ? readFileSync(join(HTML, 'sitemap.xml'), 'utf8') : '';
   if (!sitemap) errors.push('missing sitemap.xml');
+  else errors.push(...checkSitemap(HTML, sitemap));
   if (!existsSync(join(HTML, 'robots.txt'))) errors.push('missing robots.txt');
   if (!existsSync(join(HTML, '404.html'))) errors.push('missing 404.html');
 
   const keys = readFileSync(join(ROOT, 'docs/seo/keywords.md'), 'utf8');
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+  if (!readme.includes(`${SITE}sitemap.xml`)) errors.push('README missing sitemap.xml link');
   const about = JSON.parse(readFileSync(join(ROOT, '.github/repo-metadata.json'), 'utf8')).description ?? '';
   const home = existsSync(join(HTML, 'index.html')) ? readFileSync(join(HTML, 'index.html'), 'utf8') : '';
   for (const line of keys.split('\n')) {
@@ -78,6 +105,7 @@ export function checkSeo(root = DEFAULT_ROOT) {
     if (!html.includes('og:image')) errors.push(`${name}: missing og:image`);
     if (!html.includes('twitter:card')) errors.push(`${name}: missing twitter card`);
     errors.push(...checkShareCard(HTML, SITE, name, html));
+    errors.push(...checkSitemapLinks(name, html));
     const ld = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1];
     if (ld) {
       try {

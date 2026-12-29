@@ -19,6 +19,12 @@ The IndexNow key is in `verification.json`. It is public by design. `npm run doc
 
 The weekly SEO live workflow checks the live verification files and Lighthouse scores. It opens or updates one `SEO live report` issue when something is missing or a score is below 90, and never fails a pull request.
 
+## Sitemap in Google Search Console
+
+Submit `sitemap.xml` in the URL-prefix property `https://shahvatsalofficial.github.io/governsutra-ai/`. The full URL is `https://shahvatsalofficial.github.io/governsutra-ai/sitemap.xml`.
+
+If Search Console reports "Sitemap could not be read", open the error details and run a live URL Inspection on that full URL. Check that Crawl allowed is Yes and Page fetch is Successful. Owners of other `github.io` sites report this error with valid sitemaps, and several say it cleared after moving to a custom domain. A custom domain would need new canonical URLs and a new Search Console property.
+
 ## Share cards
 
 `npm run docs:build` renders one 1200x630 PNG per page into `documents/html/cards/` from `documents/site/cards/`. The home page keeps `brand/social-card.png`. `scripts/check-seo.mjs` fails when a page's `og:image` or `twitter:image` is not its own card.

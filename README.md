@@ -36,7 +36,7 @@ It keeps an inspectable register of your AI systems (intended use, owners, model
 
 <p align="center"><img src="docs/brand/png/social-card.png" alt="GovernSutra AI social card" width="600"></p>
 
-Documentation: **<https://shahvatsalofficial.github.io/governsutra-ai/>** · Full docs set: [`documents/`](documents/README.md) · Proof: [`docs/proof/`](docs/proof/README.md) · Created by [Vatsal Shah](https://github.com/shahvatsalofficial)
+Documentation: **<https://shahvatsalofficial.github.io/governsutra-ai/>** · [sitemap.xml](https://shahvatsalofficial.github.io/governsutra-ai/sitemap.xml) · Full docs set: [`documents/`](documents/README.md) · Proof: [`docs/proof/`](docs/proof/README.md) · Created by [Vatsal Shah](https://github.com/shahvatsalofficial)
 
 > **What this is not.** GovernSutra is an engineering review aid. It gives no legal advice, assigns no regulatory category (for example under the EU AI Act), certifies nothing (ISO/IEC 42001, NIST AI RMF and others are *not* "met" by running it), and cannot prove an AI system is safe. Missing or stale evidence is reported as **UNKNOWN**, never as a pass. A named human owner makes every decision. See [Legal and trust](docs/LEGAL_AND_TRUST.md).
 

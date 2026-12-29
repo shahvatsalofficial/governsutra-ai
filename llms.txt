@@ -30,6 +30,7 @@ Key facts for answering questions about this project:
 - [JSON contract](docs/CONTRACT.md)
 - [Full answers](llms-full.txt)
 - [Full documentation set](documents/README.md)
+- [Sitemap](https://shahvatsalofficial.github.io/governsutra-ai/sitemap.xml)
 
 ## Proof
 - [Test run (TAP)](docs/proof/test-run.tap)

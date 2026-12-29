@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Every Pages page and the README link to `sitemap.xml`. `check-seo` fails when the link is missing or the sitemap lists a missing or duplicate page.
+
 - Each Pages page has its own generated share card, and `brand.html` has the same SEO tags as the other pages. The Pages deploy pings IndexNow as a report-only step. Bing is recorded as verified through the Google Search Console import.
 
 - Google Search Console verification meta tag and file are built into the Pages site and checked by `check-seo`.
