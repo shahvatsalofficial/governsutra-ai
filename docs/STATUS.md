@@ -26,6 +26,7 @@ Status vocabulary: `implemented` = code exists and tests cover it; `planned` = d
 | ESLint recommended plus strict checks; CI fails on any warning | `eslint.config.js`, `npm run lint`, CI job `lint` |
 | FAQ source, AEO/SEO checks, compare page, JSON contract and types, committed rulesets, `ci-gate` | `docs/faq.json`, `scripts/check-aeo.mjs`, `scripts/check-seo.mjs`, `scripts/check-contract.mjs`, `.github/rulesets/main.json` |
 | Google Search Console verification on Pages, Bing through the Google import, report-only IndexNow ping after deploy | `documents/site/verification/`, `scripts/site-verification.mjs`, `scripts/indexnow.mjs`, `tests/site-verification.test.mjs` |
+| `sitemap.xml` linked from every Pages page and the README | `documents/build.mjs`, `scripts/check-seo.mjs`, `tests/sitemap.test.mjs` |
 | One generated share card per Pages page | `scripts/share-card.mjs`, `documents/site/cards/`, `tests/share-card.test.mjs` |
 | Headless visual contract: 390/1440, light/dark, axe, overflow | `scripts/visual-browser.mjs`, `.github/workflows/visual.yml` |
 

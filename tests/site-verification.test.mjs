@@ -122,10 +122,10 @@ test('IndexNow CLI dry run exits 0 and Pages runs it after deploy as report-only
 test('live SEO check reports missing verification without failing', async () => {
   const f = fixture();
   const only = { [SITE + MANIFEST]: manifestText(GOOD) };
-  const pages = { ...only, [SITE]: googleMetaTag(META), [SITE + FILE]: BODY, [`${SITE}${KEY}.txt`]: KEY };
+  const pages = { ...only, [SITE]: googleMetaTag(META), [SITE + FILE]: BODY, [`${SITE}${KEY}.txt`]: KEY, [`${SITE}sitemap.xml`]: `<loc>${SITE}</loc>` };
   const serve = (map) => async (url) => ({ ok: url in map, text: async () => map[url] });
   assert.deepEqual(await checkSeoLive(f.dir, serve(pages)), []);
-  assert.equal((await checkSeoLive(f.dir, serve(only))).length, 3);
+  assert.equal((await checkSeoLive(f.dir, serve(only))).length, 4);
   assert.match((await checkSeoLive(f.dir, serve({})))[0], /does not match/);
   assert.match((await checkSeoLive(f.dir, serve({ [SITE + MANIFEST]: manifestText({ ...GOOD, indexNowKey: 'f'.repeat(32) }) })))[0], /does not match/);
   assert.equal((await checkSeoLive(f.dir, async () => { throw new Error('offline'); })).length, 2);
@@ -134,7 +134,7 @@ test('live SEO check reports missing verification without failing', async () => 
   const report = path.join(f.dir, 'report.txt');
   assert.deepEqual(await liveMain([`--out=${report}`], f.dir, serve(pages)), []);
   assert.equal(fs.readFileSync(report, 'utf8'), '');
-  assert.equal((await liveMain([], f.dir, serve(only))).length, 3);
+  assert.equal((await liveMain([], f.dir, serve(only))).length, 4);
 
   const lh = path.join(f.dir, 'lh.json');
   const scores = (s) => JSON.stringify({ categories: Object.fromEntries(['performance', 'accessibility', 'best-practices', 'seo'].map((id) => [id, { score: s }])) });

@@ -29,6 +29,7 @@ export async function checkSeoLive(root, fetchImpl = fetch) {
   if (!(await get('')).includes(googleMetaTag(v.googleMeta))) notes.push('Google Search Console meta tag is not on the live home page');
   if (!(await get(live.googleFile)).includes(v.googleFile)) notes.push('Google Search Console verification file is not on the live Pages root');
   if ((await get(indexNowFile(live.indexNowKey))).trim() !== v.indexNowKey) notes.push('IndexNow key file is not on the live Pages root');
+  if (!(await get('sitemap.xml')).includes(`<loc>${SITE}</loc>`)) notes.push('sitemap.xml is not readable on the live Pages root');
   return notes;
 }
 
