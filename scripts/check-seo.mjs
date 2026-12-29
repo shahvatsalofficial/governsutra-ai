@@ -5,10 +5,11 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkBuiltVerification, loadVerification } from './site-verification.mjs';
+import { checkShareCard } from './share-card.mjs';
 
 const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://shahvatsalofficial.github.io/governsutra-ai/';
-const decode = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+const decode = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 
 function walk(dir, acc = []) {
   if (!existsSync(dir)) return acc;
@@ -25,6 +26,7 @@ export function checkSeo(root = DEFAULT_ROOT) {
   const HTML = join(ROOT, 'documents/html');
   const errors = [];
   const titles = new Map();
+  const descs = new Set();
 
   if (!existsSync(HTML)) errors.push('missing documents/html; run docs:build');
   const pages = walk(HTML);
@@ -52,7 +54,7 @@ export function checkSeo(root = DEFAULT_ROOT) {
 
   for (const file of pages) {
     const name = relative(HTML, file).replaceAll('\\', '/');
-    if (name === verificationFile || name === 'brand.html' || name.startsWith('samples/audit/') || name.startsWith('samples/demo/')) continue;
+    if (name === verificationFile || name.startsWith('samples/audit/') || name.startsWith('samples/demo/')) continue;
     const html = readFileSync(file, 'utf8');
     const title = decode(/<title>([^<]*)<\/title>/.exec(html)?.[1] ?? '');
     const desc = decode(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '');
@@ -66,6 +68,8 @@ export function checkSeo(root = DEFAULT_ROOT) {
     if (h1 !== 1) errors.push(`${name}: h1 count ${h1}`);
     if (titles.has(title)) errors.push(`${name}: duplicate title ${title}`);
     titles.set(title, name);
+    if (desc && descs.has(desc)) errors.push(`${name}: duplicate description`);
+    descs.add(desc);
     if (/<img\b(?![^>]*\balt=)/i.test(html)) errors.push(`${name}: image missing alt`);
     if (name !== '404.html' && /noindex/i.test(html)) errors.push(`${name}: noindex on a real page`);
     if (!html.includes('application/ld+json')) errors.push(`${name}: missing JSON-LD`);
@@ -73,6 +77,7 @@ export function checkSeo(root = DEFAULT_ROOT) {
     if (!html.includes('BreadcrumbList')) errors.push(`${name}: missing BreadcrumbList JSON-LD`);
     if (!html.includes('og:image')) errors.push(`${name}: missing og:image`);
     if (!html.includes('twitter:card')) errors.push(`${name}: missing twitter card`);
+    errors.push(...checkShareCard(HTML, SITE, name, html));
     const ld = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1];
     if (ld) {
       try {
@@ -88,9 +93,11 @@ export function checkSeo(root = DEFAULT_ROOT) {
         }
         const faq = graph.find((n) => n['@type'] === 'FAQPage');
         if (faq) {
+          const visible = decode(html.split('</head>').slice(1).join('</head>'));
           for (const q of faq.mainEntity ?? []) {
             const text = q?.acceptedAnswer?.text ?? '';
-            if (text && !html.includes(text)) errors.push(`${name}: FAQ JSON-LD text not visible`);
+            if (text && !visible.includes(text)) errors.push(`${name}: FAQ JSON-LD text not visible`);
+            if (q?.name && !visible.includes(q.name)) errors.push(`${name}: FAQ JSON-LD question not visible`);
           }
         }
       } catch {
@@ -118,6 +125,8 @@ export function checkSeo(root = DEFAULT_ROOT) {
   if (home) {
     for (const href of ['benchmarks.html', 'compare.html', '03-architecture.html', '11-roadmap-and-faq.html']) {
       if (!home.includes(`href="${href}"`)) errors.push(`home missing link ${href}`);
+      const back = join(HTML, href);
+      if (!existsSync(back) || !readFileSync(back, 'utf8').includes('href="index.html"')) errors.push(`${href} missing link back home`);
     }
     if (!home.includes('EvalSutra')) errors.push('home missing Sutra family link');
   }

@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Google Search Console verification meta tag and file are built into the Pages site and checked by `check-seo`. Bing verification is still pending.
+- Each Pages page has its own generated share card, and `brand.html` has the same SEO tags as the other pages. The Pages deploy pings IndexNow as a report-only step. Bing is recorded as verified through the Google Search Console import.
+
+- Google Search Console verification meta tag and file are built into the Pages site and checked by `check-seo`.
 
 - Headless Playwright and axe visual contract at 390 px and 1440 px. Search Console and Bing stay owner tokens; live check is report-only. npm `0.3.1` is not republished.
 
