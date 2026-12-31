@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Jazzer.js lockfile override moves `tar` to 8.2.3 for two node-tar advisories (GHSA-q375-c72j-q2hj and GHSA-h4px-73qx-fmc4).
+
 - Every Pages page and the README link to `sitemap.xml`. `check-seo` fails when the link is missing or the sitemap lists a missing or duplicate page.
 
 - Each Pages page has its own generated share card, and `brand.html` has the same SEO tags as the other pages. The Pages deploy pings IndexNow as a report-only step. Bing is recorded as verified through the Google Search Console import.
