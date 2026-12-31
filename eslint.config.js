@@ -43,6 +43,7 @@ export default [
   {
     ignores: [
       'coverage/**',
+      '.tmp-test2/**', // gitignored local scratch; not part of the repository
       'documents/html/**',
       'docs/proof/**',
       'examples/**',
