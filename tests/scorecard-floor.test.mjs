@@ -172,7 +172,7 @@ test('Scorecard workflow pins, floor command, and no unpinned npm install', () =
   assert.match(cflite, /-max_total_time=60/);
   const lock = JSON.parse(fs.readFileSync(path.join(root, '.clusterfuzzlite/jazzer/package-lock.json'), 'utf8'));
   assert.equal(lock.packages['node_modules/@jazzer.js/core'].version, '4.0.0');
-  assert.equal(lock.packages['node_modules/tar'].version, '8.1.10');
+  assert.equal(lock.packages['node_modules/tar'].version, '8.2.3');
   assert.match(lock.packages['node_modules/@jazzer.js/core'].integrity, /^sha512-/);
   assert.match(lock.packages['node_modules/tar'].integrity, /^sha512-/);
 });
